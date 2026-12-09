@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>၁၃-၁၂-၂၀၂၆ CI အချက်အလက်နှင့် ဓာတ်ပုံဖြည့်ရန်</title>
+  <title>၁၃-၁၂-၂၀၂၆ CI စာအုပ်ပြုလုပ်ရန်အချက်အလက်နှင့် ဓာတ်ပုံဖြည့်ရန်</title>
   <style>
     * { box-sizing: border-box; font-family: 'Pyidaungsu', 'Myanmar Text', sans-serif; }
     body {
@@ -288,7 +288,7 @@
     <input type="tel" id="phone" placeholder="09... / +66... ဖုန်းနံပါတ် ရိုက်ထည့်ပါ">
   </div>
 
-  <button type="button" class="btn-submit" id="submitBtn" onclick="submitToSheet()">သိမ်းဆည်းမည် (Save to )DATA</button>
+  <button type="button" class="btn-submit" id="submitBtn" onclick="submitToSheet()">သိမ်းဆည်းမည် (Save to Sheet)</button>
   <div class="status-box" id="statusBox"></div>
 </div>
 
@@ -459,7 +459,7 @@
       setTimeout(async () => {
         btn.disabled = false;
         statusBox.style.color = "#3fb950";
-        statusBox.textContent = "CI သွားလုပ်ရန်အချက်အလက်နှင့် ပုံများ သိမ်းဆည်းပြီးပါပြီ။";
+        statusBox.textContent = "CI Sheet ထဲသို့ အချက်အလက်နှင့် ပုံများ သိမ်းဆည်းပြီးပါပြီ။";
         await handleCardLookup();
       }, 2800);
     } catch (err) {
