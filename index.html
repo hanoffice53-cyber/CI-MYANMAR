@@ -72,7 +72,6 @@
           </button>
         </div>
 
-        <!-- 2 Columns Grid for Easy Viewing & Zooming on Mobile -->
         <div id="docsGrid" class="grid grid-cols-2 gap-3"></div>
       </div>
 
@@ -115,7 +114,6 @@
 
   <!-- ================= FULLSCREEN IMAGE ZOOM MODAL ================= -->
   <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
-    <!-- Top Bar -->
     <div class="flex justify-between items-center p-3 bg-black/70 text-white">
       <span id="zoomTitle" class="text-sm font-bold">စာရွက်ပုံ</span>
       <div class="flex items-center gap-2">
@@ -127,14 +125,12 @@
       </div>
     </div>
 
-    <!-- Scrollable Zoomable Image Area -->
     <div id="zoomScrollArea" class="flex-grow overflow-auto flex items-center justify-center p-3">
       <img id="zoomImg" src="" alt="Zoomed Document"
            onclick="toggleQuickZoom()"
            class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center cursor-zoom-in">
     </div>
 
-    <!-- Bottom Download Bar -->
     <div class="p-3 bg-black/80 flex justify-center">
       <a id="zoomDownloadBtn" href="" download="document.jpg"
          class="bg-emerald-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">
@@ -148,15 +144,13 @@
   </footer>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyYOV8H45_lGnHLZ9l5VEMFBUnPysehjFIdZcpJx1xqFAwKwNCUc8oB5Qc9i-LAYdNXaA/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx5HQz5G_CIJBf3CFGbzubXFaw7TySmYWZmQjafgB-x2ewZzEw_eLfv4Y1zuu5ENJokxA/exec';
 
     let modelsLoaded = false;
     let stream = null;
     let scanInterval = null;
     let validFaceBase64 = null;
     const docBase64List = new Array(8).fill(null);
-
-    // Zoom State
     let currentZoom = 1;
 
     // Build 8 doc upload inputs on load
@@ -173,7 +167,39 @@
       }
     })();
 
-    // Backend Call Helper (supports both google.script.run and external fetch)
+    // JSONP Request Helper (Bypass CORS on GitHub Pages)
+    function jsonpRequest(paramsObj) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const query = new URLSearchParams({ ...paramsObj, callback: cbName }).toString();
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('ချိတ်ဆက်ချိန် ကြာမြင့်နေပါသည် (Timeout)'));
+        }, 25000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.src = `${GAS_WEB_APP_URL}?${query}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Google Apps Script သို့ ချိတ်ဆက်မရပါ (Deploy URL စစ်ဆေးပါ)'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    // Unified Backend Call
     async function callBackend(action, payloadObj = {}) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         return new Promise((resolve) => {
@@ -185,19 +211,20 @@
             google.script.run.withSuccessHandler(resolve).saveEmployeeData(payloadObj.data);
           }
         });
-      } else {
-        if (action === 'getFace' || action === 'getDocs') {
-          const url = `${GAS_WEB_APP_URL}?action=${encodeURIComponent(action)}&id=${encodeURIComponent(payloadObj.id)}`;
-          const res = await fetch(url);
-          return await res.json();
-        } else if (action === 'saveEmployee') {
-          const res = await fetch(GAS_WEB_APP_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'saveEmployee', data: payloadObj.data })
-          });
-          return await res.json();
-        }
+      }
+
+      if (action === 'getFace' || action === 'getDocs') {
+        return await jsonpRequest({ action, id: payloadObj.id });
+      }
+
+      if (action === 'saveEmployee') {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveEmployee', data: payloadObj.data })
+        });
+        return { success: true, message: 'အချက်အလက်များ ပေးပို့ပြီးပါပြီ (Google Sheet နှင့် Drive တွင် စစ်ဆေးနိုင်ပါသည်)။' };
       }
     }
 
@@ -218,6 +245,14 @@
       } catch (err) {
         document.getElementById('aiStatus').innerText = '❌ AI Model ဖွင့်မရပါ၊ အင်တာနက်လိုင်း စစ်ဆေးပါ';
       }
+
+      const idInput = document.getElementById('empIdInput');
+      idInput.focus();
+      idInput.addEventListener('input', (e) => {
+        if (e.target.value.length >= 5) {
+          e.target.blur();
+        }
+      });
     });
 
     function toggleMode() {
@@ -262,7 +297,7 @@
       } catch (e) {
         btn.disabled = false;
         btn.innerText = 'မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်';
-        alert('ချိတ်ဆက်မှု အဆင်မပြေပါ: ' + e.message);
+        alert(e.message);
       }
     }
 
@@ -312,48 +347,53 @@
     }
 
     async function fetchSecureDocuments(id) {
-      const res = await callBackend('getDocs', { id });
-      if (!res.success) {
-        alert(res.message);
+      try {
+        const res = await callBackend('getDocs', { id });
+        if (!res.success) {
+          alert(res.message);
+          resetApp();
+          return;
+        }
+
+        document.getElementById('stepCamera').classList.add('hidden');
+        document.getElementById('stepDocument').classList.remove('hidden');
+        document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
+
+        const docs = res.docs || [];
+        document.getElementById('docCountText').innerText = `စာရွက်စာတမ်း (${docs.length}) ခု တွေ့ရှိပါသည် (ပုံကိုနှိပ်၍ ကြီးကြည့်ပါ)`;
+
+        const grid = document.getElementById('docsGrid');
+        grid.innerHTML = '';
+
+        if (docs.length === 0) {
+          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">စာရွက်စာတမ်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
+          return;
+        }
+
+        docs.forEach((doc) => {
+          const card = document.createElement('div');
+          card.className = 'border rounded-xl overflow-hidden bg-slate-50 shadow-sm flex flex-col justify-between';
+          card.innerHTML = `
+            <div class="relative cursor-pointer" onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')">
+              <img src="${doc.dataUrl}" alt="${doc.label}" class="w-full h-36 object-cover">
+              <span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">
+                🔍 ကြီးကြည့်ရန်
+              </span>
+            </div>
+            <div class="p-2 flex items-center justify-between bg-white border-t">
+              <span class="text-xs font-bold text-slate-700">${doc.label}</span>
+              <button onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')"
+                      class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold">
+                ချဲ့ကြည့်
+              </button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } catch (e) {
+        alert(e.message);
         resetApp();
-        return;
       }
-
-      document.getElementById('stepCamera').classList.add('hidden');
-      document.getElementById('stepDocument').classList.remove('hidden');
-      document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
-
-      const docs = res.docs || [];
-      document.getElementById('docCountText').innerText = `စာရွက်စာတမ်း (${docs.length}) ခု တွေ့ရှိပါသည် (ပုံကိုနှိပ်၍ ကြီးကြည့်ပါ)`;
-
-      const grid = document.getElementById('docsGrid');
-      grid.innerHTML = '';
-
-      if (docs.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">စာရွက်စာတမ်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
-        return;
-      }
-
-      docs.forEach((doc) => {
-        const card = document.createElement('div');
-        card.className = 'border rounded-xl overflow-hidden bg-slate-50 shadow-sm flex flex-col justify-between';
-        card.innerHTML = `
-          <div class="relative cursor-pointer" onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')">
-            <img src="${doc.dataUrl}" alt="${doc.label}" class="w-full h-36 object-cover">
-            <span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">
-              🔍 ကြီးကြည့်ရန်
-            </span>
-          </div>
-          <div class="p-2 flex items-center justify-between bg-white border-t">
-            <span class="text-xs font-bold text-slate-700">${doc.label}</span>
-            <button onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')"
-                    class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold">
-              ချဲ့ကြည့်
-            </button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
     }
 
     // ================= ZOOM MODAL FUNCTIONS =================
@@ -456,7 +496,6 @@
     function handleDocSelect(index, input) {
       docBase64List[index] = null;
       if (!input.files[0]) return;
-      // 8 ပုံအထိ သိမ်းမည်ဖြစ်၍ payload ကြီးမသွားစေရန် 1100px / 0.75 quality ဖြင့် compress လုပ်ထားသည်
       compressImage(input.files[0], 1100, 0.75, (base64) => {
         docBase64List[index] = base64;
       });
