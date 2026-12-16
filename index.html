@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>စာရွက်စာတမ်း စစ်ဆေးရေးစနစ် (8 Docs + Zoom)</title>
+  <title>မျက်နှာစကန်နှင့် ဓာတ်ပုံဖိုင်စနစ် (30160-30700)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
@@ -17,11 +17,11 @@
   <!-- Header -->
   <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight">စာရွက်စာတမ်း စစ်ဆေးရေးစနစ်</h1>
-      <p class="text-[11px] text-blue-200">Face Scan • 8 Documents • Tap Image to Zoom</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဓာတ်ပုံဖိုင်စနစ်</h1>
+      <p class="text-[11px] text-blue-200">ID 30160–30700 • Face Enroll & Verify • 8 Photos</p>
     </div>
     <button onclick="toggleMode()" id="modeBtn" class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-400">
-      + စာရင်းသွင်းရန်
+      + ဓာတ်ပုံထည့်ရန်
     </button>
   </header>
 
@@ -38,32 +38,43 @@
 
       <!-- Step 1: ID Input -->
       <div id="stepId">
-        <label class="block text-sm font-bold text-slate-700 mb-2 text-center">ဝန်ထမ်း ID နံပါတ် ရိုက်ထည့်ပါ</label>
-        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="10" placeholder="ဥပမာ - 30276"
+        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">ID နံပါတ် ရိုက်ထည့်ပါ (30160 – 30700)</label>
+        <p class="text-[11px] text-slate-500 text-center mb-3">ပထမဆုံးဝင်လျှင် မျက်နှာစကန်ဖတ်သိမ်းမည် • နောက်ပိုင်းတွင် တိုက်ဆိုင်စစ်မည်</p>
+        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30160"
                class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
-        <button onclick="startVerification()" id="verifyBtn" disabled
+        <button onclick="startUserFlow()" id="verifyBtn" disabled
                 class="mt-4 w-full bg-blue-600 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
-          မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်
+          ဆက်သွားမည်
         </button>
       </div>
 
-      <!-- Step 2: Face Camera -->
+      <!-- Step 2: Camera (Enroll First Time OR Verify Returning User) -->
       <div id="stepCamera" class="hidden space-y-4 text-center">
         <div class="text-sm font-bold text-blue-700" id="scanUserName"></div>
+        <div id="cameraBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800"></div>
+
         <div class="relative w-60 h-60 mx-auto rounded-full overflow-hidden border-4 border-blue-500 shadow-inner bg-black">
           <video id="videoFeed" autoplay muted playsinline class="w-full h-full object-cover"></video>
         </div>
+
         <p id="scanInstruction" class="text-sm font-bold text-slate-600 animate-pulse">
           ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
         </p>
+
+        <!-- ပထမဆုံး မျက်နှာစကန် သိမ်းဆည်းရာတွင် ခလုတ်နှိပ်၍ ဓာတ်ပုံရိုက်သိမ်းနိုင်ရန် -->
+        <button id="captureEnrollBtn" onclick="captureAndEnrollNow()"
+                class="hidden w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
+          📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်
+        </button>
+
         <button onclick="resetApp()" class="text-xs text-slate-500 underline">နောက်သို့ ပြန်သွားမည်</button>
       </div>
 
-      <!-- Step 3: 8 Documents Grid -->
+      <!-- Step 3: Show Saved Photos (Doc1 - Doc8) -->
       <div id="stepDocument" class="hidden space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-700 font-bold">✓ မျက်နှာအတည်ပြုပြီး</span>
+            <span class="text-xs text-emerald-700 font-bold">✓ မျက်နှာတိုက်ဆိုင် အောင်မြင်ပါပြီ</span>
             <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-slate-800"></h2>
             <p id="docCountText" class="text-xs text-slate-500"></p>
           </div>
@@ -77,45 +88,46 @@
 
     </div>
 
-    <!-- ================= 2. ADMIN UPLOAD VIEW (8 DOCS) ================= -->
+    <!-- ================= 2. ADMIN / UPLOAD VIEW ================= -->
     <div id="adminSection" class="hidden w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
-      <h2 class="text-base font-bold text-slate-800 border-b pb-2">စာရွက်စာတမ်း (၈) ခုအထိ ထည့်သွင်းရန်</h2>
-
-      <div>
-        <label class="block text-xs font-bold mb-1">ID နံပါတ်</label>
-        <input type="tel" id="regId" inputmode="numeric" placeholder="ဥပမာ - 30276" class="w-full border rounded-lg p-2.5 font-bold">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h2 class="text-base font-bold text-slate-800">ID ဖိုင်ထဲသို့ ဓာတ်ပုံထည့်သွင်းရန်</h2>
+        <button onclick="initRange30160To30700()" id="initRangeBtn"
+                class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow">
+          30160–30700 ဖိုင်ဖွင့်မည်
+        </button>
       </div>
 
       <div>
-        <label class="block text-xs font-bold mb-1">အမည်</label>
-        <input type="text" id="regName" placeholder="အမည် အပြည့်အစုံ" class="w-full border rounded-lg p-2.5">
+        <label class="block text-xs font-bold mb-1">ID နံပါတ် (30160 – 30700)</label>
+        <input type="tel" id="regId" inputmode="numeric" maxlength="5" list="id30160To30700List" placeholder="ဥပမာ - 30160"
+               class="w-full border rounded-lg p-2.5 font-bold">
+        <datalist id="id30160To30700List"></datalist>
       </div>
 
       <div>
-        <label class="block text-xs font-bold mb-1 text-blue-700">မျက်နှာဓာတ်ပုံ (Face Reference)</label>
-        <input type="file" id="regFaceInput" accept="image/*" capture="user" onchange="previewAndCheckFace(this)"
-               class="w-full text-xs border rounded-lg p-2 bg-slate-50">
-        <p id="faceCheckMsg" class="text-xs mt-1 font-bold"></p>
+        <label class="block text-xs font-bold mb-1">အမည် / မှတ်ချက် (မထည့်လည်း ရပါသည်)</label>
+        <input type="text" id="regName" placeholder="အမည်" class="w-full border rounded-lg p-2.5">
       </div>
 
-      <!-- 8 Document Slots -->
+      <!-- 8 Photo Slots -->
       <div class="space-y-2 pt-1">
-        <label class="block text-xs font-bold text-emerald-700">စာရွက်စာတမ်း ဓာတ်ပုံများ (အများဆုံး ၈ ခု)</label>
+        <label class="block text-xs font-bold text-emerald-700">ဓာတ်ပုံ / စာရွက်စာတမ်းများ ထည့်သွင်းရန် (အများဆုံး ၈ ပုံ)</label>
         <div id="docInputsContainer" class="grid grid-cols-1 gap-2"></div>
       </div>
 
-      <button onclick="submitRegistration()" id="saveBtn"
+      <button onclick="submitDocsUpload()" id="saveBtn"
               class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-xl shadow mt-2">
-        သိမ်းဆည်းမည်
+        သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ ထည့်သွင်းမည်
       </button>
     </div>
 
   </main>
 
-  <!-- ================= FULLSCREEN IMAGE ZOOM MODAL ================= -->
+  <!-- ================= FULLSCREEN ZOOM MODAL ================= -->
   <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
     <div class="flex justify-between items-center p-3 bg-black/70 text-white">
-      <span id="zoomTitle" class="text-sm font-bold">စာရွက်ပုံ</span>
+      <span id="zoomTitle" class="text-sm font-bold">ဓာတ်ပုံ</span>
       <div class="flex items-center gap-2">
         <button onclick="adjustZoom(-0.35)" class="bg-slate-700 hover:bg-slate-600 w-9 h-9 rounded-lg font-bold text-lg">-</button>
         <span id="zoomPercent" class="text-xs font-bold w-12 text-center">100%</span>
@@ -126,13 +138,13 @@
     </div>
 
     <div id="zoomScrollArea" class="flex-grow overflow-auto flex items-center justify-center p-3">
-      <img id="zoomImg" src="" alt="Zoomed Document"
+      <img id="zoomImg" src="" alt="Zoomed Photo"
            onclick="toggleQuickZoom()"
            class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center cursor-zoom-in">
     </div>
 
     <div class="p-3 bg-black/80 flex justify-center">
-      <a id="zoomDownloadBtn" href="" download="document.jpg"
+      <a id="zoomDownloadBtn" href="" download="photo.jpg"
          class="bg-emerald-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">
         ⬇ ဤပုံအား ဖုန်းထဲသို့ သိမ်းဆည်းမည်
       </a>
@@ -140,34 +152,43 @@
   </div>
 
   <footer class="text-center text-xs text-slate-400 py-3">
-    ပုံများကို နှိပ်၍ ကြီးကြည့်နိုင်ပါသည် • ပြီးလျှင် "ထွက်မည်" ကို နှိပ်ပါ
+    ID 30160–30700 • ပုံများကို နှိပ်၍ ကြီးကြည့်နိုင်ပါသည်
   </footer>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxtIGNvFQhcTN1qv8b-VLBvxkIU5THe3LIlZQX93JOqrRopzYkY-qg3mjpJw8yTn16U/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx-LSq-IBpS2OVPc_Mxu9BOq3B4BmvU8h4umSL8ejHFzbXkpZDcBbnWd2lcXbk2gBWrgA/exec';
+    const START_ID = 30160;
+    const END_ID = 30700;
 
     let modelsLoaded = false;
     let stream = null;
     let scanInterval = null;
-    let validFaceBase64 = null;
+    let activeId = '';
+    let isEnrollMode = false;
     const docBase64List = new Array(8).fill(null);
     let currentZoom = 1;
 
-    // Build 8 doc upload inputs on load
-    (function build8DocInputs() {
+    // Populate 30160-30700 datalist & 8 upload inputs
+    (function setupUI() {
+      const dl = document.getElementById('id30160To30700List');
+      for (let n = START_ID; n <= END_ID; n++) {
+        const opt = document.createElement('option');
+        opt.value = String(n);
+        dl.appendChild(opt);
+      }
+
       const container = document.getElementById('docInputsContainer');
       for (let i = 0; i < 8; i++) {
         const div = document.createElement('div');
         div.className = 'flex items-center gap-2 bg-slate-50 border rounded-lg p-1.5';
         div.innerHTML = `
-          <span class="text-xs font-bold text-slate-600 w-16 shrink-0">စာရွက် (${i + 1})</span>
+          <span class="text-xs font-bold text-slate-600 w-20 shrink-0">ဓာတ်ပုံ (${i + 1})</span>
           <input type="file" accept="image/*" onchange="handleDocSelect(${i}, this)" class="text-xs w-full">
         `;
         container.appendChild(div);
       }
     })();
 
-    // JSONP Request Helper (Bypass CORS on GitHub Pages)
     function jsonpRequest(paramsObj) {
       return new Promise((resolve, reject) => {
         const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -177,7 +198,7 @@
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error('ချိတ်ဆက်ချိန် ကြာမြင့်နေပါသည် (Timeout)'));
-        }, 25000);
+        }, 30000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -193,42 +214,54 @@
         script.src = `${GAS_WEB_APP_URL}?${query}`;
         script.onerror = () => {
           cleanup();
-          reject(new Error('Google Apps Script သို့ ချိတ်ဆက်မရပါ (Deploy URL စစ်ဆေးပါ)'));
+          reject(new Error('Google Apps Script သို့ ချိတ်ဆက်မရပါ'));
         };
         document.body.appendChild(script);
       });
     }
 
-    // Unified Backend Call
     async function callBackend(action, payloadObj = {}) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         return new Promise((resolve) => {
-          if (action === 'getFace') {
-            google.script.run.withSuccessHandler(resolve).getFaceReference(payloadObj.id);
+          if (action === 'initRange') {
+            google.script.run.withSuccessHandler(resolve).initRange30160To30700();
+          } else if (action === 'getFaceStatus') {
+            google.script.run.withSuccessHandler(resolve).getFaceStatusById(payloadObj.id);
+          } else if (action === 'enrollFace') {
+            google.script.run.withSuccessHandler(resolve).enrollInitialFace(payloadObj.id, payloadObj.faceImage);
+          } else if (action === 'saveDocs') {
+            google.script.run.withSuccessHandler(resolve).saveEmployeeDocs(payloadObj.data);
           } else if (action === 'getDocs') {
             google.script.run.withSuccessHandler(resolve).getDocumentsAfterVerify(payloadObj.id);
-          } else if (action === 'saveEmployee') {
-            google.script.run.withSuccessHandler(resolve).saveEmployeeData(payloadObj.data);
           }
         });
       }
 
-      if (action === 'getFace' || action === 'getDocs') {
-        return await jsonpRequest({ action, id: payloadObj.id });
+      if (action === 'getFaceStatus' || action === 'getDocs' || action === 'initRange') {
+        return await jsonpRequest({ action, id: payloadObj.id || '' });
       }
 
-      if (action === 'saveEmployee') {
+      if (action === 'enrollFace') {
         await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveEmployee', data: payloadObj.data })
+          body: JSON.stringify({ action: 'enrollFace', id: payloadObj.id, faceImage: payloadObj.faceImage })
         });
-        return { success: true, message: 'အချက်အလက်များ ပေးပို့ပြီးပါပြီ (Google Sheet နှင့် Drive တွင် စစ်ဆေးနိုင်ပါသည်)။' };
+        return { success: true, message: 'မူရင်းမျက်နှာစကန်ကို သိမ်းဆည်းပြီးပါပြီ။' };
+      }
+
+      if (action === 'saveDocs') {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveDocs', data: payloadObj.data })
+        });
+        return { success: true, message: 'သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ ဓာတ်ပုံများ ပေးပို့ပြီးပါပြီ။' };
       }
     }
 
-    // Load Face-API Models
     window.addEventListener('DOMContentLoaded', async () => {
       const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
       try {
@@ -267,67 +300,116 @@
       } else {
         adminSec.classList.add('hidden');
         userSec.classList.remove('hidden');
-        btn.innerText = '+ စာရင်းသွင်းရန်';
+        btn.innerText = '+ ဓာတ်ပုံထည့်ရန်';
       }
     }
 
-    async function startVerification() {
+    // Step 1 -> Check if EnrolledFace exists (First time = Enroll, Returning = Verify)
+    async function startUserFlow() {
       const id = document.getElementById('empIdInput').value.trim();
-      if (!id) return alert('ID နံပါတ် ထည့်ပါ');
+      const num = Number(id);
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
+        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+      }
 
+      activeId = id;
       const btn = document.getElementById('verifyBtn');
       btn.disabled = true;
-      btn.innerText = 'အချက်အလက် ရှာဖွေနေပါသည်...';
+      btn.innerText = 'စစ်ဆေးနေပါသည်...';
 
       try {
-        const res = await callBackend('getFace', { id });
+        const res = await callBackend('getFaceStatus', { id });
         btn.disabled = false;
-        btn.innerText = 'မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်';
+        btn.innerText = 'ဆက်သွားမည်';
 
         if (!res.success) {
-          alert(res.message);
-          return;
+          return alert(res.message);
         }
 
         document.getElementById('stepId').classList.add('hidden');
         document.getElementById('stepCamera').classList.remove('hidden');
-        document.getElementById('scanUserName').innerText = `အမည်: ${res.name} (ID: ${id})`;
+        document.getElementById('scanUserName').innerText = `${res.name} (ID: ${id})`;
 
-        await runFaceMatching(id, res.faceDataUrl);
+        const video = document.getElementById('videoFeed');
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = stream;
+
+        if (!res.isEnrolled) {
+          // FIRST TIME: Scan & Save EnrolledFace
+          isEnrollMode = true;
+          document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+          document.getElementById('cameraBadge').innerText = 'ပထမဆုံး မျက်နှာစကန် သိမ်းဆည်းခြင်း';
+          document.getElementById('captureEnrollBtn').classList.remove('hidden');
+          document.getElementById('scanInstruction').innerText = 'မျက်နှာကို ရှင်းလင်းစွာပြပြီး အောက်ပါခလုတ်ကို နှိပ်၍ သိမ်းပါ';
+        } else {
+          // RETURNING USER: Match against EnrolledFace
+          isEnrollMode = false;
+          document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
+          document.getElementById('cameraBadge').innerText = 'မူရင်းမျက်နှာစကန်နှင့် တိုက်ဆိုင်စစ်ဆေးခြင်း';
+          document.getElementById('captureEnrollBtn').classList.add('hidden');
+          await runFaceVerification(id, res.faceDataUrl, video);
+        }
       } catch (e) {
         btn.disabled = false;
-        btn.innerText = 'မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်';
+        btn.innerText = 'ဆက်သွားမည်';
         alert(e.message);
       }
     }
 
-    async function runFaceMatching(id, referenceDataUrl) {
+    // Capture first-time face and save to EnrolledFace cell
+    async function captureAndEnrollNow() {
+      const video = document.getElementById('videoFeed');
       const instruction = document.getElementById('scanInstruction');
-      instruction.innerText = 'မှတ်တမ်းဓာတ်ပုံကို စစ်ဆေးနေသည်...';
+      const btn = document.getElementById('captureEnrollBtn');
+
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions());
+      if (!det) {
+        return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။ အလင်းရောင်ကောင်းသောနေရာတွင် ကြည့်ပါ။');
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = Math.round((video.videoHeight / (video.videoWidth || 640)) * 480);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
+
+      btn.disabled = true;
+      btn.innerText = 'သိမ်းဆည်းနေပါသည်...';
+      instruction.innerText = 'မျက်နှာစကန်ကို သိမ်းဆည်းနေပါသည်...';
+
+      try {
+        const res = await callBackend('enrollFace', { id: activeId, faceImage: faceBase64 });
+        btn.disabled = false;
+        btn.innerText = '📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်';
+        if (!res.success) return alert(res.message);
+
+        stopCamera();
+        alert(`ID ${activeId} ၏ မျက်နှာစကန်ကို သိမ်းဆည်းပြီးပါပြီ။ ဓာတ်ပုံများကို ပြသပေးပါမည်။`);
+        await fetchAndShowDocs(activeId);
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = '📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်';
+        alert(e.message);
+      }
+    }
+
+    // Verify live camera face against stored EnrolledFace
+    async function runFaceVerification(id, referenceDataUrl, video) {
+      const instruction = document.getElementById('scanInstruction');
+      instruction.innerText = 'မူရင်းမျက်နှာစကန်နှင့် တိုက်ဆိုင်နေပါသည်...';
 
       const refImg = await faceapi.fetchImage(referenceDataUrl);
       const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
         .withFaceLandmarks().withFaceDescriptor();
 
       if (!refDetection) {
-        alert('မှတ်တမ်းဓာတ်ပုံတွင် မျက်နှာမတွေ့ပါ။');
+        alert('မူရင်းမျက်နှာစကန် ဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
         resetApp();
         return;
       }
 
       const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.50);
-      const video = document.getElementById('videoFeed');
-
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        video.srcObject = stream;
-      } catch (err) {
-        alert('ကင်မရာ ဖွင့်ခွင့် (Camera Permission) ပေးရန် လိုအပ်ပါသည်။');
-        resetApp();
-        return;
-      }
-
-      instruction.innerText = 'ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...';
 
       scanInterval = setInterval(async () => {
         const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
@@ -337,16 +419,16 @@
           if (match.label !== 'unknown') {
             clearInterval(scanInterval);
             stopCamera();
-            instruction.innerText = '✓ မျက်နှာ ကိုက်ညီပါသည်! စာရွက်စာတမ်းများ ဖွင့်နေသည်...';
-            await fetchSecureDocuments(id);
+            instruction.innerText = '✓ တိုက်ဆိုင်ပါသည်! ဓာတ်ပုံများ ဖွင့်နေသည်...';
+            await fetchAndShowDocs(id);
           } else {
-            instruction.innerText = '⚠️ မျက်နှာ မကိုက်ညီသေးပါ... ပြန်လည်ကြိုးစားပါ';
+            instruction.innerText = '⚠️ မူရင်းမျက်နှာစကန်နှင့် မကိုက်ညီသေးပါ...';
           }
         }
       }, 700);
     }
 
-    async function fetchSecureDocuments(id) {
+    async function fetchAndShowDocs(id) {
       try {
         const res = await callBackend('getDocs', { id });
         if (!res.success) {
@@ -360,13 +442,13 @@
         document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
 
         const docs = res.docs || [];
-        document.getElementById('docCountText').innerText = `စာရွက်စာတမ်း (${docs.length}) ခု တွေ့ရှိပါသည် (ပုံကိုနှိပ်၍ ကြီးကြည့်ပါ)`;
+        document.getElementById('docCountText').innerText = `ဓာတ်ပုံ (${docs.length}) ပုံ ရှိပါသည် (ပုံကိုနှိပ်၍ ကြီးကြည့်ပါ)`;
 
         const grid = document.getElementById('docsGrid');
         grid.innerHTML = '';
 
         if (docs.length === 0) {
-          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">စာရွက်စာတမ်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
+          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID ဖိုင်ထဲတွင် ဓာတ်ပုံ မထည့်ရသေးပါ။</div>`;
           return;
         }
 
@@ -374,7 +456,7 @@
           const card = document.createElement('div');
           card.className = 'border rounded-xl overflow-hidden bg-slate-50 shadow-sm flex flex-col justify-between';
           card.innerHTML = `
-            <div class="relative cursor-pointer" onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')">
+            <div class="relative cursor-pointer" onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Photo${doc.index}.jpg')">
               <img src="${doc.dataUrl}" alt="${doc.label}" class="w-full h-36 object-cover">
               <span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">
                 🔍 ကြီးကြည့်ရန်
@@ -382,7 +464,7 @@
             </div>
             <div class="p-2 flex items-center justify-between bg-white border-t">
               <span class="text-xs font-bold text-slate-700">${doc.label}</span>
-              <button onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Doc${doc.index}.jpg')"
+              <button onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Photo${doc.index}.jpg')"
                       class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold">
                 ချဲ့ကြည့်
               </button>
@@ -396,7 +478,7 @@
       }
     }
 
-    // ================= ZOOM MODAL FUNCTIONS =================
+    // ================= ZOOM MODAL =================
     function openZoomModal(title, dataUrl, fileName) {
       document.getElementById('zoomTitle').innerText = title;
       const img = document.getElementById('zoomImg');
@@ -446,6 +528,8 @@
     function resetApp() {
       stopCamera();
       closeZoomModal();
+      activeId = '';
+      isEnrollMode = false;
       document.getElementById('empIdInput').value = '';
       document.getElementById('docsGrid').innerHTML = '';
       document.getElementById('stepCamera').classList.add('hidden');
@@ -453,7 +537,23 @@
       document.getElementById('stepId').classList.remove('hidden');
     }
 
-    // ================= ADMIN UPLOAD (UP TO 8 DOCS) =================
+    // ================= ADMIN UPLOAD (30160 - 30700) =================
+    async function initRange30160To30700() {
+      const btn = document.getElementById('initRangeBtn');
+      btn.disabled = true;
+      btn.innerText = 'ဖွင့်နေသည်...';
+      try {
+        const res = await callBackend('initRange');
+        btn.disabled = false;
+        btn.innerText = '30160–30700 ဖိုင်ဖွင့်မည်';
+        alert(res.message);
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = '30160–30700 ဖိုင်ဖွင့်မည်';
+        alert(e.message);
+      }
+    }
+
     function compressImage(file, maxWidth, quality, callback) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -472,27 +572,6 @@
       reader.readAsDataURL(file);
     }
 
-    function previewAndCheckFace(input) {
-      const msg = document.getElementById('faceCheckMsg');
-      validFaceBase64 = null;
-      if (!input.files[0]) return;
-      msg.innerText = 'မျက်နှာပုံ စစ်ဆေးနေပါသည်...';
-      msg.className = 'text-xs mt-1 font-bold text-amber-600';
-
-      compressImage(input.files[0], 500, 0.8, async (base64) => {
-        const img = await faceapi.fetchImage(base64);
-        const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions());
-        if (det) {
-          validFaceBase64 = base64;
-          msg.innerText = '✓ မျက်နှာပုံ ကြည်လင်ပြတ်သားပါသည်';
-          msg.className = 'text-xs mt-1 font-bold text-emerald-600';
-        } else {
-          msg.innerText = '❌ ဤပုံတွင် မျက်နှာရှာမတွေ့ပါ။ ပြန်ရိုက်ပါ။';
-          msg.className = 'text-xs mt-1 font-bold text-red-600';
-        }
-      });
-    }
-
     function handleDocSelect(index, input) {
       docBase64List[index] = null;
       if (!input.files[0]) return;
@@ -501,52 +580,45 @@
       });
     }
 
-    async function submitRegistration() {
+    async function submitDocsUpload() {
       const id = document.getElementById('regId').value.trim();
       const name = document.getElementById('regName').value.trim();
+      const num = Number(id);
       const hasAnyDoc = docBase64List.some(Boolean);
 
-      if (!id || !name) {
-        return alert('ID နံပါတ် နှင့် အမည်ကို ထည့်ပါ။');
-      }
-      if (!validFaceBase64) {
-        return alert('ကြည်လင်သော မျက်နှာဓာတ်ပုံ တစ်ပုံ ထည့်ပါ။');
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
+        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
       }
       if (!hasAnyDoc) {
-        return alert('စာရွက်စာတမ်း ဓာတ်ပုံ အနည်းဆုံး (၁) ပုံ ထည့်ပါ။');
+        return alert('အနည်းဆုံး ဓာတ်ပုံ (၁) ပုံ ရွေးချယ်ပါ။');
       }
 
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
-      btn.innerText = 'Google Drive သို့ သိမ်းဆည်းနေပါသည်...';
+      btn.innerText = `ID ${id} ဖိုင်ထဲသို့ ထည့်သွင်းနေပါသည်...`;
 
       try {
-        const res = await callBackend('saveEmployee', {
+        const res = await callBackend('saveDocs', {
           data: {
             id: id,
             name: name,
-            faceImage: validFaceBase64,
             docs: docBase64List
           }
         });
 
         btn.disabled = false;
-        btn.innerText = 'သိမ်းဆည်းမည်';
+        btn.innerText = 'သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ ထည့်သွင်းမည်';
         alert(res.message);
 
         if (res.success) {
-          document.getElementById('regId').value = '';
           document.getElementById('regName').value = '';
-          document.getElementById('regFaceInput').value = '';
-          document.getElementById('faceCheckMsg').innerText = '';
-          validFaceBase64 = null;
           for (let i = 0; i < 8; i++) docBase64List[i] = null;
           document.querySelectorAll('#docInputsContainer input[type="file"]').forEach(inp => inp.value = '');
         }
       } catch (e) {
         btn.disabled = false;
-        btn.innerText = 'သိမ်းဆည်းမည်';
-        alert('သိမ်းဆည်းရာတွင် အမှားအယွင်းရှိပါသည်: ' + e.message);
+        btn.innerText = 'သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ ထည့်သွင်းမည်';
+        alert(e.message);
       }
     }
   </script>
