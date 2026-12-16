@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>မျက်နှာစကန်နှင့် ဓာတ်ပုံဖိုင်စနစ်</title>
+  <title>မျက်နှာစကန်နှင့် ဖိုင်တွင်းဓာတ်ပုံကြည့်စနစ်</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
@@ -14,14 +14,14 @@
 </head>
 <body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
 
-  <!-- Header (Admin Button Removed) -->
+  <!-- Header -->
   <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဓာတ်ပုံဖိုင်စနစ်</h1>
-      <p class="text-[11px] text-blue-200">Single Account Lock • Face Verify • Secure View</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဖိုင်တွင်းဓာတ်ပုံစနစ်</h1>
+      <p class="text-[11px] text-blue-200">Face Memory • Cross-ID Alert • Folder Photos View</p>
     </div>
     <span class="bg-blue-800 px-3 py-1 rounded-lg text-[11px] font-bold border border-blue-400">
-      🔒 လုံခြုံရေးစနစ်
+      🔒 Single Folder System
     </span>
   </header>
 
@@ -33,24 +33,25 @@
   <!-- Main Container -->
   <main class="flex-grow flex items-center justify-center p-3 sm:p-4">
 
-    <!-- ================= USER VIEW ONLY ================= -->
     <div id="userSection" class="w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
 
+      <!-- Step 1: Enter ID -->
       <div id="stepId">
         <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ</label>
-        <p id="lockedAccountHint" class="text-[11px] text-slate-500 text-center mb-3">
-          ဓာတ်ပုံထည့်သွင်းထားသည့် ID ဖြင့်သာ ဝင်ရောက်နိုင်ပြီး အကောင့်တစ်ခုတည်းသာ ချိတ်ဆက်ခွင့်ရှိပါသည်
+        <p class="text-[11px] text-slate-500 text-center mb-3">
+          ဝင်ရောက်လျှင် မျက်နှာကို မှတ်သားထားမည် • အခြား ID ဖြင့် ဝင်လျှင် သတိပေးတားဆီးမည်
         </p>
 
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30160"
                class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
 
-        <button onclick="startUserFlow()" id="verifyBtn" disabled
+        <button onclick="startLoginFlow()" id="verifyBtn" disabled
                 class="mt-4 w-full bg-blue-600 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
-          ဆက်သွားမည်
+          မျက်နှာစကန်ဖတ်၍ ဝင်မည်
         </button>
       </div>
 
+      <!-- Step 2: Camera Scan (Remember Face / Block Other ID / Verify Own Face) -->
       <div id="stepCamera" class="hidden space-y-4 text-center">
         <div class="text-sm font-bold text-blue-700" id="scanUserName"></div>
         <div id="cameraBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800"></div>
@@ -63,18 +64,19 @@
           ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
         </p>
 
-        <button id="captureEnrollBtn" onclick="captureAndEnrollNow()"
+        <button id="captureEnrollBtn" onclick="captureAndRememberFace()"
                 class="hidden w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
-          📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်
+          📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်
         </button>
 
         <button onclick="resetApp()" class="text-xs text-slate-500 underline">နောက်သို့ ပြန်သွားမည်</button>
       </div>
 
+      <!-- Step 3: Show All Photos Inside the Account Folder -->
       <div id="stepDocument" class="hidden space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-700 font-bold">✓ မျက်နှာတိုက်ဆိုင် အောင်မြင်ပါပြီ</span>
+            <span class="text-xs text-emerald-700 font-bold">✓ အကောင့်အတည်ပြုပြီး</span>
             <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-slate-800"></h2>
             <p id="docCountText" class="text-xs text-slate-500"></p>
           </div>
@@ -118,48 +120,20 @@
   </div>
 
   <footer class="text-center text-xs text-slate-400 py-3">
-    မိမိအကောင့်ဖြင့်သာ ဝင်ရောက်ကြည့်ရှုနိုင်ပါသည် • ပုံများကို နှိပ်၍ ကြီးကြည့်နိုင်ပါသည်
+    မိမိမျက်နှာဖြင့် မိမိ ID ဖိုင်ထဲရှိ ဓာတ်ပုံများကိုသာ ကြည့်ရှုနိုင်ပါသည်
   </footer>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxcLBtD9BuWpyo3hv3Ocqh-o4LETB_9qTOfDRxNNQOHBo-LpPffSKbQo5ClMhcfbRf05Q/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwzcZ60AozdOj3DaonV55j2h1H-edGB2sI7k8xcaE8uQfyxEYghwCB7TeyLi0ZLsWeFWg/exec';
     const START_ID = 30160;
     const END_ID = 30700;
-    const BOUND_ACCOUNT_KEY = 'bound_single_account_id';
 
     let modelsLoaded = false;
     let stream = null;
     let scanInterval = null;
     let activeId = '';
+    let otherMatchers = [];
     let currentZoom = 1;
-
-    function getBoundAccountId() {
-      return (localStorage.getItem(BOUND_ACCOUNT_KEY) || '').trim();
-    }
-
-    function setBoundAccountId(idStr) {
-      localStorage.setItem(BOUND_ACCOUNT_KEY, String(idStr).trim());
-      updateBoundAccountUI();
-    }
-
-    function updateBoundAccountUI() {
-      const boundId = getBoundAccountId();
-      const hintEl = document.getElementById('lockedAccountHint');
-      const idInput = document.getElementById('empIdInput');
-
-      if (boundId) {
-        idInput.value = boundId;
-        idInput.readOnly = true;
-        idInput.classList.add('bg-slate-100', 'text-blue-800');
-        hintEl.innerText = `ဤစက်တွင် ID "${boundId}" တစ်ခုတည်းကိုသာ ဝင်ရောက်ခွင့် ချိတ်ဆက်ထားပါသည်`;
-      } else {
-        idInput.readOnly = false;
-        idInput.classList.remove('bg-slate-100', 'text-blue-800');
-        hintEl.innerText = 'ဓာတ်ပုံထည့်သွင်းထားသည့် ID ဖြင့်သာ ဝင်ရောက်နိုင်ပြီး အကောင့်တစ်ခုတည်းသာ ချိတ်ဆက်ခွင့်ရှိပါသည်';
-      }
-    }
-
-    updateBoundAccountUI();
 
     function jsonpRequest(paramsObj) {
       return new Promise((resolve, reject) => {
@@ -195,17 +169,17 @@
     async function callBackend(action, payloadObj = {}) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         return new Promise((resolve) => {
-          if (action === 'getFaceStatus') {
-            google.script.run.withSuccessHandler(resolve).getFaceStatusById(payloadObj.id);
+          if (action === 'checkAccount') {
+            google.script.run.withSuccessHandler(resolve).checkAccountAndFaces(payloadObj.id);
           } else if (action === 'enrollFace') {
-            google.script.run.withSuccessHandler(resolve).enrollInitialFace(payloadObj.id, payloadObj.faceImage);
-          } else if (action === 'getDocs') {
-            google.script.run.withSuccessHandler(resolve).getDocumentsAfterVerify(payloadObj.id);
+            google.script.run.withSuccessHandler(resolve).enrollFaceForId(payloadObj.id, payloadObj.faceImage);
+          } else if (action === 'getFolderPhotos') {
+            google.script.run.withSuccessHandler(resolve).getFolderPhotosAfterVerify(payloadObj.id);
           }
         });
       }
 
-      if (action === 'getFaceStatus' || action === 'getDocs') {
+      if (action === 'checkAccount' || action === 'getFolderPhotos') {
         return await jsonpRequest({ action, id: payloadObj.id || '' });
       }
 
@@ -216,7 +190,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'enrollFace', id: payloadObj.id, faceImage: payloadObj.faceImage })
         });
-        return { success: true, message: 'မူရင်းမျက်နှာစကန်ကို သိမ်းဆည်းပြီးပါပြီ။' };
+        return { success: true, message: 'မျက်နှာကို မှတ်သားသိမ်းဆည်းပြီးပါပြီ။' };
       }
     }
 
@@ -238,16 +212,42 @@
       }
     });
 
-    async function startUserFlow() {
+    async function buildOtherAccountMatchers(otherFaces) {
+      const matchers = [];
+      for (const item of (otherFaces || [])) {
+        try {
+          const img = await faceapi.fetchImage(item.faceDataUrl);
+          const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+            .withFaceLandmarks().withFaceDescriptor();
+          if (det) {
+            matchers.push({
+              ownerId: item.id,
+              ownerName: item.name,
+              matcher: new faceapi.FaceMatcher(det, 0.42)
+            });
+          }
+        } catch (e) {
+          // skip
+        }
+      }
+      return matchers;
+    }
+
+    function findMatchingOtherAccount(descriptor) {
+      for (const item of otherMatchers) {
+        const res = item.matcher.findBestMatch(descriptor);
+        if (res.label !== 'unknown') {
+          return item;
+        }
+      }
+      return null;
+    }
+
+    async function startLoginFlow() {
       const id = document.getElementById('empIdInput').value.trim();
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
         return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
-      }
-
-      const boundId = getBoundAccountId();
-      if (boundId && boundId !== id) {
-        return alert(`ဤစက်တွင် အကောင့် "${boundId}" တစ်ခုတည်းကိုသာ ဝင်ရောက်ခွင့်ရှိပါသည်။ အခြားသူ၏ ID "${id}" ဖြင့် ဝင်ရောက်ခွင့် မပြုပါ။`);
       }
 
       activeId = id;
@@ -256,52 +256,62 @@
       btn.innerText = 'စစ်ဆေးနေပါသည်...';
 
       try {
-        const res = await callBackend('getFaceStatus', { id });
+        const res = await callBackend('checkAccount', { id });
         btn.disabled = false;
-        btn.innerText = 'ဆက်သွားမည်';
+        btn.innerText = 'မျက်နှာစကန်ဖတ်၍ ဝင်မည်';
 
         if (!res.success) {
           return alert(res.message);
-        }
-
-        if (!boundId) {
-          setBoundAccountId(id);
         }
 
         document.getElementById('stepId').classList.add('hidden');
         document.getElementById('stepCamera').classList.remove('hidden');
         document.getElementById('scanUserName').innerText = `${res.name} (ID: ${id})`;
 
+        otherMatchers = await buildOtherAccountMatchers(res.otherEnrolledFaces);
+
         const video = document.getElementById('videoFeed');
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
         video.srcObject = stream;
 
         if (!res.isEnrolled) {
+          // First time for this ID: remember face, but warn & block if this face belongs to another ID
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
-          document.getElementById('cameraBadge').innerText = 'ပထမဆုံး မျက်နှာစကန် သိမ်းဆည်းခြင်း';
+          document.getElementById('cameraBadge').innerText = 'မျက်နှာကို မှတ်သားခြင်း';
           document.getElementById('captureEnrollBtn').classList.remove('hidden');
-          document.getElementById('scanInstruction').innerText = 'မျက်နှာကို ရှင်းလင်းစွာပြပြီး ခလုတ်နှိပ်၍ သိမ်းဆည်းပါ';
+          document.getElementById('scanInstruction').innerText = 'မျက်နှာတည့်တည့်ကြည့်ပြီး ခလုတ်နှိပ်၍ မှတ်သားပါ';
         } else {
+          // Returning user for this ID: verify against this ID's face & block if other ID's face is used
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
-          document.getElementById('cameraBadge').innerText = 'မူရင်းမျက်နှာနှင့် တိုက်ဆိုင်စစ်ဆေးခြင်း';
+          document.getElementById('cameraBadge').innerText = 'မျက်နှာတိုက်ဆိုင်စစ်ဆေးခြင်း';
           document.getElementById('captureEnrollBtn').classList.add('hidden');
-          await runFaceVerification(id, res.faceDataUrl, video);
+          await runVerificationAndCrossCheck(id, res.currentFaceDataUrl, video);
         }
       } catch (e) {
         btn.disabled = false;
-        btn.innerText = 'ဆက်သွားမည်';
+        btn.innerText = 'မျက်နှာစကန်ဖတ်၍ ဝင်မည်';
         alert(e.message);
       }
     }
 
-    async function captureAndEnrollNow() {
+    async function captureAndRememberFace() {
       const video = document.getElementById('videoFeed');
       const instruction = document.getElementById('scanInstruction');
       const btn = document.getElementById('captureEnrollBtn');
 
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions());
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks().withFaceDescriptor();
+
       if (!det) {
         return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
+      }
+
+      // Warn & block if this face is already registered under another ID account
+      const otherHit = findMatchingOtherAccount(det.descriptor);
+      if (otherHit) {
+        alert(`⚠️ သတိပေးချက်! ဤမျက်နှာပိုင်ရှင်သည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ဖြင့် မှတ်သားထားပြီးဖြစ်ပါသည်။ အခြား ID "${activeId}" အကောင့်ဖြင့် ဝင်ရောက်ခွင့် မပြုပါ။`);
+        resetApp();
+        return;
       }
 
       const canvas = document.createElement('canvas');
@@ -312,61 +322,72 @@
       const faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
 
       btn.disabled = true;
-      btn.innerText = 'သိမ်းဆည်းနေပါသည်...';
-      instruction.innerText = 'မျက်နှာစကန်ကို သိမ်းဆည်းနေပါသည်...';
+      btn.innerText = 'မှတ်သားနေပါသည်...';
+      instruction.innerText = 'မျက်နှာကို မှတ်သားသိမ်းဆည်းနေပါသည်...';
 
       try {
         const res = await callBackend('enrollFace', { id: activeId, faceImage: faceBase64 });
         btn.disabled = false;
-        btn.innerText = '📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်';
+        btn.innerText = '📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်';
         if (!res.success) return alert(res.message);
 
         stopCamera();
-        alert(`ID ${activeId} ၏ မူရင်းမျက်နှာကို သိမ်းဆည်းပြီးပါပြီ။`);
-        await fetchAndShowDocs(activeId);
+        alert(`ID ${activeId} အတွက် မျက်နှာကို မှတ်သားပြီးပါပြီ။ သက်ဆိုင်ရာ ဖိုင်တွင်းရှိ ဓာတ်ပုံများကို ပြသပေးပါမည်။`);
+        await fetchAndShowFolderPhotos(activeId);
       } catch (e) {
         btn.disabled = false;
-        btn.innerText = '📸 မျက်နှာစကန်ဖတ်၍ သိမ်းဆည်းမည်';
+        btn.innerText = '📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်';
         alert(e.message);
       }
     }
 
-    async function runFaceVerification(id, referenceDataUrl, video) {
+    async function runVerificationAndCrossCheck(id, referenceDataUrl, video) {
       const instruction = document.getElementById('scanInstruction');
-      instruction.innerText = 'မူရင်းမျက်နှာနှင့် တိုက်ဆိုင်နေပါသည်...';
+      instruction.innerText = 'မျက်နှာတိုက်ဆိုင်စစ်ဆေးနေပါသည်...';
 
       const refImg = await faceapi.fetchImage(referenceDataUrl);
       const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
         .withFaceLandmarks().withFaceDescriptor();
 
       if (!refDetection) {
-        alert('မူရင်းမျက်နှာ ဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
+        alert('မှတ်သားထားသော မျက်နှာဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
         resetApp();
         return;
       }
 
-      const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.40);
+      const ownMatcher = new faceapi.FaceMatcher(refDetection, 0.42);
 
       scanInterval = setInterval(async () => {
         const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks().withFaceDescriptor();
         if (liveDetection) {
-          const match = faceMatcher.findBestMatch(liveDetection.descriptor);
-          if (match.label !== 'unknown') {
+          const ownMatch = ownMatcher.findBestMatch(liveDetection.descriptor);
+          if (ownMatch.label !== 'unknown') {
             clearInterval(scanInterval);
             stopCamera();
-            instruction.innerText = '✓ တိုက်ဆိုင်ပါသည်! ဓာတ်ပုံများ ဖွင့်နေသည်...';
-            await fetchAndShowDocs(id);
-          } else {
-            instruction.innerText = '⚠️ မိမိမျက်နှာ မဟုတ်ပါ (သို့မဟုတ်) မကိုက်ညီပါ...';
+            instruction.innerText = '✓ မျက်နှာတိုက်ဆိုင်ပါသည်! ဖိုင်တွင်းရှိ ဓာတ်ပုံများ ဖွင့်နေသည်...';
+            await fetchAndShowFolderPhotos(id);
+            return;
           }
+
+          // Check if this face belongs to another ID account
+          const otherHit = findMatchingOtherAccount(liveDetection.descriptor);
+          if (otherHit) {
+            clearInterval(scanInterval);
+            stopCamera();
+            alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူ၏ ID "${id}" အကောင့်သို့ ဝင်ရောက်ခွင့်မပြုပါ။`);
+            resetApp();
+            return;
+          }
+
+          instruction.innerText = '⚠️ မျက်နှာ မကိုက်ညီသေးပါ... မိမိမျက်နှာဖြင့် ပြန်လည်စစ်ဆေးပါ';
         }
       }, 700);
     }
 
-    async function fetchAndShowDocs(id) {
+    async function fetchAndShowFolderPhotos(id) {
       try {
-        const res = await callBackend('getDocs', { id });
+        const res = await callBackend('getFolderPhotos', { id });
         if (!res.success) {
           alert(res.message);
           resetApp();
@@ -377,31 +398,31 @@
         document.getElementById('stepDocument').classList.remove('hidden');
         document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
 
-        const docs = res.docs || [];
-        document.getElementById('docCountText').innerText = `ထည့်သွင်းထားသော ဓာတ်ပုံ (${docs.length}) ပုံ`;
+        const photos = res.photos || [];
+        document.getElementById('docCountText').innerText = `ဖိုင်အတွင်းရှိ ဓာတ်ပုံ (${photos.length}) ပုံ (နှိပ်၍ ကြီးကြည့်ပါ)`;
 
         const grid = document.getElementById('docsGrid');
         grid.innerHTML = '';
 
-        if (docs.length === 0) {
-          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID အတွက် ဓာတ်ပုံ မရှိပါ။</div>`;
+        if (photos.length === 0) {
+          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID ဖိုင်အတွင်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
           return;
         }
 
-        docs.forEach((doc) => {
+        photos.forEach((p) => {
           const card = document.createElement('div');
           card.className = 'border rounded-xl overflow-hidden bg-slate-50 shadow-sm flex flex-col justify-between';
           card.innerHTML = `
-            <div class="relative cursor-pointer" onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Photo${doc.index}.jpg')">
-              <img src="${doc.dataUrl}" alt="${doc.label}" class="w-full h-36 object-cover">
+            <div class="relative cursor-pointer" onclick="openZoomModal('${p.label}', '${p.dataUrl}', '${p.name}')">
+              <img src="${p.dataUrl}" alt="${p.label}" class="w-full h-36 object-cover">
               <span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">
                 🔍 ကြီးကြည့်ရန်
               </span>
             </div>
             <div class="p-2 flex items-center justify-between bg-white border-t">
-              <span class="text-xs font-bold text-slate-700">${doc.label}</span>
-              <button onclick="openZoomModal('${doc.label}', '${doc.dataUrl}', '${id}_Photo${doc.index}.jpg')"
-                      class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold">
+              <span class="text-xs font-bold text-slate-700 truncate">${p.label}</span>
+              <button onclick="openZoomModal('${p.label}', '${p.dataUrl}', '${p.name}')"
+                      class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold shrink-0">
                 ချဲ့ကြည့်
               </button>
             </div>
@@ -463,11 +484,12 @@
       stopCamera();
       closeZoomModal();
       activeId = '';
+      otherMatchers = [];
+      document.getElementById('empIdInput').value = '';
       document.getElementById('docsGrid').innerHTML = '';
       document.getElementById('stepCamera').classList.add('hidden');
       document.getElementById('stepDocument').classList.add('hidden');
       document.getElementById('stepId').classList.remove('hidden');
-      updateBoundAccountUI();
     }
   </script>
 </body>
