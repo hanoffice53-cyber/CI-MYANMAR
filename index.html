@@ -1,1 +1,369 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <title>Face Scan Document Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Face-API.js CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
+    body { font-family: 'Padauk', sans-serif; overscroll-behavior: none; }
+    video { transform: scaleX(-1); } /* Mirror camera for natural feel */
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800 select-none">
 
+  <!-- Header -->
+  <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center">
+    <div>
+      <h1 class="text-lg font-bold">စာရွက်စာတမ်း စစ်ဆေးရေးစနစ်</h1>
+      <p class="text-xs text-blue-200">Face Recognition Secure Access</p>
+    </div>
+    <button onclick="toggleMode()" id="modeBtn" class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-500">
+      + စာရင်းသွင်းရန်
+    </button>
+  </header>
+
+  <!-- Loading AI Models Banner -->
+  <div id="aiStatus" class="bg-amber-100 text-amber-800 text-xs text-center py-2 px-4 font-bold">
+    ⏳ မျက်နှာစကန်စနစ် (AI) ကို ဖွင့်နေပါသည်... ခဏစောင့်ပါ
+  </div>
+
+  <!-- Main Container -->
+  <main class="flex-grow flex items-center justify-center p-4">
+    
+    <!-- ================= 1. USER VIEW (LOGIN & SCAN) ================= -->
+    <div id="userSection" class="w-full max-w-md bg-white rounded-2xl shadow-lg p-6 space-y-5">
+      
+      <!-- Step 1: Enter ID -->
+      <div id="stepId">
+        <label class="block text-sm font-bold text-slate-700 mb-2">ဝန်ထမ်း ID နံပါတ် ရိုက်ထည့်ပါ</label>
+        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="6" placeholder="ဥပမာ - 30160"
+               class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
+        <button onclick="startVerification()" id="verifyBtn" disabled
+                class="mt-4 w-full bg-blue-600 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
+          မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်
+        </button>
+      </div>
+
+      <!-- Step 2: Camera Face Scan -->
+      <div id="stepCamera" class="hidden space-y-4 text-center">
+        <div class="text-sm font-bold text-blue-700" id="scanUserName"></div>
+        <div class="relative w-64 h-64 mx-auto rounded-full overflow-hidden border-4 border-blue-500 shadow-inner bg-black">
+          <video id="videoFeed" autoplay muted playsinline class="w-full h-full object-cover"></video>
+        </div>
+        <p id="scanInstruction" class="text-sm font-bold text-slate-600 animate-pulse">
+          ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
+        </p>
+        <button onclick="resetApp()" class="text-xs text-slate-500 underline">နောက်သို့ ပြန်သွားမည်</button>
+      </div>
+
+      <!-- Step 3: Show Document (Success) -->
+      <div id="stepDocument" class="hidden space-y-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center">
+          <div>
+            <span class="text-xs text-emerald-600 font-bold">✓ အတည်ပြုပြီး</span>
+            <h2 id="docOwnerName" class="font-bold text-base text-slate-800"></h2>
+          </div>
+          <button onclick="resetApp()" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow">
+            ထွက်မည် (Clear)
+          </button>
+        </div>
+
+        <div class="border rounded-xl overflow-hidden bg-slate-50">
+          <img id="docImageDisplay" src="" alt="Document" class="w-full h-auto object-contain">
+        </div>
+        
+        <a id="downloadDocBtn" href="" download="document.jpg" 
+           class="block w-full text-center bg-slate-800 text-white font-bold py-3 rounded-xl text-sm">
+          ပုံအား ဖုန်းထဲသို့ သိမ်းဆည်းမည်
+        </a>
+      </div>
+
+    </div>
+
+    <!-- ================= 2. ADMIN UPLOAD VIEW ================= -->
+    <div id="adminSection" class="hidden w-full max-w-md bg-white rounded-2xl shadow-lg p-6 space-y-4">
+      <h2 class="text-lg font-bold text-slate-800 border-b pb-2">အချက်အလက်အသစ် ထည့်သွင်းရန်</h2>
+      
+      <div>
+        <label class="block text-xs font-bold mb-1">ID နံပါတ်</label>
+        <input type="tel" id="regId" inputmode="numeric" placeholder="ဥပမာ - 30160" class="w-full border rounded-lg p-2.5 font-bold">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1">အမည်</label>
+        <input type="text" id="regName" placeholder="အမည် အပြည့်အစုံ" class="w-full border rounded-lg p-2.5">
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1 text-blue-700">၁။ မျက်နှာဓာတ်ပုံ (တိုက်စစ်ရန် ရှင်းလင်းသော မျက်နှာပုံ)</label>
+        <input type="file" id="regFaceInput" accept="image/*" capture="user" onchange="previewAndCheckFace(this)"
+               class="w-full text-xs border rounded-lg p-2 bg-slate-50">
+        <p id="faceCheckMsg" class="text-xs mt-1 font-bold"></p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1 text-emerald-700">၂။ စာရွက်စာတမ်း ဓာတ်ပုံ (CI / Passport / အခြား)</label>
+        <input type="file" id="regDocInput" accept="image/*" onchange="compressDocImage(this)"
+               class="w-full text-xs border rounded-lg p-2 bg-slate-50">
+      </div>
+
+      <button onclick="submitRegistration()" id="saveBtn" 
+              class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow mt-2">
+        သိမ်းဆည်းမည်
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-3">
+    လုံခြုံရေးအတွက် အသုံးပြုပြီးတိုင်း "ထွက်မည်" ကို နှိပ်ပါ
+  </footer>
+
+  <script>
+    let modelsLoaded = false;
+    let stream = null;
+    let scanInterval = null;
+    let validFaceBase64 = null;
+    let validDocBase64 = null;
+
+    // 1. Load Face-API Models from Public CDN
+    window.addEventListener('DOMContentLoaded', async () => {
+      const MODEL_URL = 'https://justadudewhohacks.github.io/face-api.js/models';
+      try {
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+        modelsLoaded = true;
+        document.getElementById('aiStatus').className = 'bg-emerald-100 text-emerald-800 text-xs text-center py-1.5 font-bold';
+        document.getElementById('aiStatus').innerText = '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ';
+        document.getElementById('verifyBtn').disabled = false;
+      } catch (err) {
+        document.getElementById('aiStatus').innerText = '❌ အင်တာနက်လိုင်း စစ်ဆေးပြီး ပြန်ဖွင့်ပါ';
+      }
+
+      // Auto-focus & Auto-hide keyboard on 5 digits
+      const idInput = document.getElementById('empIdInput');
+      idInput.focus();
+      idInput.addEventListener('input', (e) => {
+        if (e.target.value.length >= 5) {
+          e.target.blur(); // Hide mobile keyboard automatically
+        }
+      });
+    });
+
+    // Toggle Admin / User View
+    function toggleMode() {
+      const userSec = document.getElementById('userSection');
+      const adminSec = document.getElementById('adminSection');
+      const btn = document.getElementById('modeBtn');
+      resetApp();
+      if (adminSec.classList.contains('hidden')) {
+        userSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        btn.innerText = '← ဝင်ကြည့်ရန်';
+      } else {
+        adminSec.classList.add('hidden');
+        userSec.classList.remove('hidden');
+        btn.innerText = '+ စာရင်းသွင်းရန်';
+      }
+    }
+
+    // 2. Start Verification Process
+    function startVerification() {
+      const id = document.getElementById('empIdInput').value.trim();
+      if (!id) return alert('ID နံပါတ် ထည့်ပါ');
+
+      const btn = document.getElementById('verifyBtn');
+      btn.disabled = true;
+      btn.innerText = 'အချက်အလက် ရှာဖွေနေပါသည်...';
+
+      google.script.run.withSuccessHandler(async (res) => {
+        btn.disabled = false;
+        btn.innerText = 'မျက်နှာစကန်ဖတ်ပြီး ဝင်မည်';
+
+        if (!res.success) {
+          alert(res.message);
+          return;
+        }
+
+        document.getElementById('stepId').classList.add('hidden');
+        document.getElementById('stepCamera').classList.remove('hidden');
+        document.getElementById('scanUserName').innerText = `အမည်: ${res.name} (${id})`;
+
+        await runFaceMatching(id, res.faceDataUrl);
+      }).getFaceReference(id);
+    }
+
+    // 3. Open Camera & Compare Faces
+    async function runFaceMatching(id, referenceDataUrl) {
+      const instruction = document.getElementById('scanInstruction');
+      instruction.innerText = 'မှတ်တမ်းဓာတ်ပုံကို စစ်ဆေးနေသည်...';
+
+      // Extract face descriptor from stored photo
+      const refImg = await faceapi.fetchImage(referenceDataUrl);
+      const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
+                                        .withFaceLandmarks().withFaceDescriptor();
+
+      if (!refDetection) {
+        alert('မှတ်တမ်းဓာတ်ပုံတွင် မျက်နှာမတွေ့ပါ။ Admin ထံ အကြောင်းကြားပါ။');
+        resetApp();
+        return;
+      }
+
+      const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.50); // 0.50 = strict accuracy
+
+      // Start front camera
+      const video = document.getElementById('videoFeed');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = stream;
+      } catch (err) {
+        alert('ကင်မရာ ဖွင့်ခွင့် (Camera Permission) ပေးရန် လိုအပ်ပါသည်။');
+        resetApp();
+        return;
+      }
+
+      instruction.innerText = 'ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...';
+
+      // Scan every 700ms
+      scanInterval = setInterval(async () => {
+        const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+                                           .withFaceLandmarks().withFaceDescriptor();
+        if (liveDetection) {
+          const match = faceMatcher.findBestMatch(liveDetection.descriptor);
+          if (match.label !== 'unknown') {
+            // MATCH FOUND!
+            clearInterval(scanInterval);
+            stopCamera();
+            instruction.innerText = '✓ မျက်နှာ ကိုက်ညီပါသည်! စာရွက်စာတမ်း ဖွင့်နေသည်...';
+            fetchSecureDocument(id);
+          } else {
+            instruction.innerText = '⚠️ မျက်နှာ မကိုက်ညီသေးပါ... ပြန်လည်ကြိုးစားပါ';
+          }
+        }
+      }, 700);
+    }
+
+    // 4. Fetch Document Only After Face Match
+    function fetchSecureDocument(id) {
+      google.script.run.withSuccessHandler((res) => {
+        if (res.success) {
+          document.getElementById('stepCamera').classList.add('hidden');
+          document.getElementById('stepDocument').classList.remove('hidden');
+          document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
+          document.getElementById('docImageDisplay').src = res.docDataUrl;
+          document.getElementById('downloadDocBtn').href = res.docDataUrl;
+          document.getElementById('downloadDocBtn').download = `${id}_Document.jpg`;
+        } else {
+          alert(res.message);
+          resetApp();
+        }
+      }).getDocumentAfterVerify(id);
+    }
+
+    // Stop Camera & Clear Memory (Safe for shared phones)
+    function stopCamera() {
+      if (scanInterval) clearInterval(scanInterval);
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+    }
+
+    function resetApp() {
+      stopCamera();
+      document.getElementById('empIdInput').value = '';
+      document.getElementById('docImageDisplay').src = '';
+      document.getElementById('stepCamera').classList.add('hidden');
+      document.getElementById('stepDocument').classList.add('hidden');
+      document.getElementById('stepId').classList.remove('hidden');
+      document.getElementById('empIdInput').focus();
+    }
+
+    // ================= ADMIN HELPER FUNCTIONS =================
+    function compressImage(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = maxWidth / img.width;
+          canvas.width = maxWidth;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Verify uploaded face photo actually contains a detectable face
+    function previewAndCheckFace(input) {
+      const msg = document.getElementById('faceCheckMsg');
+      validFaceBase64 = null;
+      if (!input.files[0]) return;
+      msg.innerText = 'မျက်နှာပုံ စစ်ဆေးနေပါသည်...';
+      msg.className = 'text-xs mt-1 font-bold text-amber-600';
+
+      compressImage(input.files[0], 500, async (base64) => {
+        const img = await faceapi.fetchImage(base64);
+        const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions());
+        if (det) {
+          validFaceBase64 = base64;
+          msg.innerText = '✓ မျက်နှာပုံ ကြည်လင်ပြတ်သားပါသည်';
+          msg.className = 'text-xs mt-1 font-bold text-emerald-600';
+        } else {
+          msg.innerText = '❌ ဤပုံတွင် မျက်နှာရှာမတွေ့ပါ။ အလင်းရောင်ကောင်းသောနေရာတွင် ပြန်ရိုက်ပါ။';
+          msg.className = 'text-xs mt-1 font-bold text-red-600';
+        }
+      });
+    }
+
+    function compressDocImage(input) {
+      if (!input.files[0]) return;
+      compressImage(input.files[0], 1000, (base64) => {
+        validDocBase64 = base64;
+      });
+    }
+
+    function submitRegistration() {
+      const id = document.getElementById('regId').value.trim();
+      const name = document.getElementById('regName').value.trim();
+      if (!id || !name || !validFaceBase64 || !validDocBase64) {
+        return alert('အချက်အလက်အားလုံး (ID၊ အမည်၊ မျက်နှာပုံ၊ စာရွက်စာတမ်းပုံ) ပြည့်စုံအောင် ဖြည့်ပါ။');
+      }
+
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.innerText = 'Google Drive သို့ သိမ်းဆည်းနေပါသည်...';
+
+      google.script.run.withSuccessHandler((res) => {
+        btn.disabled = false;
+        btn.innerText = 'သိမ်းဆည်းမည်';
+        alert(res.message);
+        if (res.success) {
+          document.getElementById('regId').value = '';
+          document.getElementById('regName').value = '';
+          document.getElementById('regFaceInput').value = '';
+          document.getElementById('regDocInput').value = '';
+          document.getElementById('faceCheckMsg').innerText = '';
+          validFaceBase64 = null;
+          validDocBase64 = null;
+        }
+      }).saveEmployeeData({
+        id: id,
+        name: name,
+        faceImage: validFaceBase64,
+        docImage: validDocBase64
+      });
+    }
+  </script>
+</body>
+</html>
