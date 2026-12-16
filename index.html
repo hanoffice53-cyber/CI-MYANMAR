@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>မျက်နှာစကန်နှင့် ဓာတ်ပုံဖိုင်စနစ် (30160-30700)</title>
+  <title>မျက်နှာစကန်နှင့် ဓာတ်ပုံဖိုင်စနစ်</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
@@ -18,7 +18,7 @@
   <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
     <div>
       <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဓာတ်ပုံဖိုင်စနစ်</h1>
-      <p class="text-[11px] text-blue-200">ID 30160–30700 • Face Enroll & Verify • 8 Photos</p>
+      <p class="text-[11px] text-blue-200">Single Account Lock • Face Verify • Uploaded Photos Only</p>
     </div>
     <button onclick="toggleMode()" id="modeBtn" class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-400">
       + ဓာတ်ပုံထည့်ရန်
@@ -37,10 +37,14 @@
     <div id="userSection" class="w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
 
       <div id="stepId">
-        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">ID နံပါတ် ရိုက်ထည့်ပါ (30160 – 30700)</label>
-        <p class="text-[11px] text-slate-500 text-center mb-3">ပထမဆုံးဝင်လျှင် မျက်နှာစကန်ဖတ်သိမ်းမည် • နောက်ပိုင်းတွင် တိုက်ဆိုင်စစ်မည်</p>
+        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ</label>
+        <p id="lockedAccountHint" class="text-[11px] text-slate-500 text-center mb-3">
+          ဓာတ်ပုံထည့်သွင်းထားသည့် ID ဖြင့်သာ ဝင်ရောက်နိုင်ပြီး အကောင့်တစ်ခုတည်းသာ ချိတ်ဆက်ခွင့်ရှိပါသည်
+        </p>
+
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30160"
                class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
+
         <button onclick="startUserFlow()" id="verifyBtn" disabled
                 class="mt-4 w-full bg-blue-600 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
           ဆက်သွားမည်
@@ -84,12 +88,12 @@
 
     </div>
 
-    <!-- ================= 2. ADMIN / UPLOAD FOR OTHERS VIEW ================= -->
+    <!-- ================= 2. ADMIN / UPLOAD VIEW ================= -->
     <div id="adminSection" class="hidden w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
       <div class="flex justify-between items-center border-b pb-2 gap-2">
         <div>
-          <h2 class="text-base font-bold text-slate-800">အခြားသူများအတွက် ပုံထည့်ရန်</h2>
-          <p class="text-[11px] text-slate-500">သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ တိုက်ရိုက်သိမ်းဆည်းမည်</p>
+          <h2 class="text-base font-bold text-slate-800">ID ဖိုင်ထဲသို့ ဓာတ်ပုံထည့်သွင်းရန်</h2>
+          <p class="text-[11px] text-slate-500">ပုံထည့်သွင်းထားသော ID များသာ ကြည့်ရှုခွင့်ရမည်</p>
         </div>
         <button onclick="initRange30160To30700()" id="initRangeBtn"
                 class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow shrink-0">
@@ -97,42 +101,37 @@
         </button>
       </div>
 
-      <!-- ID Selector with Prev / Next Buttons -->
+      <!-- Plain Numeric Input Only (No dropdown box) -->
       <div>
         <label class="block text-xs font-bold mb-1">ID နံပါတ် (30160 – 30700)</label>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="stepIdBy(-1)" class="bg-slate-200 hover:bg-slate-300 px-3 py-2.5 rounded-lg font-bold text-sm">◀</button>
-          <input type="tel" id="regId" inputmode="numeric" maxlength="5" list="id30160To30700List" value="30160"
-                 class="w-full border-2 border-blue-200 focus:border-blue-600 focus:outline-none rounded-lg p-2 font-bold text-center text-lg">
-          <button type="button" onclick="stepIdBy(1)" class="bg-slate-200 hover:bg-slate-300 px-3 py-2.5 rounded-lg font-bold text-sm">▶</button>
-        </div>
-        <datalist id="id30160To30700List"></datalist>
+        <input type="tel" id="regId" inputmode="numeric" maxlength="5" placeholder="30160"
+               class="w-full border-2 border-blue-200 focus:border-blue-600 focus:outline-none rounded-lg p-2.5 font-bold text-center text-lg">
       </div>
 
       <div>
         <label class="block text-xs font-bold mb-1">အမည် (မထည့်လည်း ရပါသည်)</label>
-        <input type="text" id="regName" placeholder="ပုံပိုင်ရှင် အမည်" class="w-full border rounded-lg p-2.5">
+        <input type="text" id="regName" placeholder="အမည်" class="w-full border rounded-lg p-2.5">
       </div>
 
-      <!-- Multi-Select Shortcut (Up to 8 photos at once) -->
+      <!-- Multi-Select (Up to 8 photos) -->
       <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
-        <label class="block text-xs font-bold text-blue-800">⚡ ပုံများ တစ်ပြိုင်နက်တည်း ရွေးချယ်ရန် (အများဆုံး ၈ ပုံ)</label>
+        <label class="block text-xs font-bold text-blue-800">ပုံများ ရွေးချယ်ရန် (အများဆုံး ၈ ပုံ)</label>
         <input type="file" id="multiDocInput" accept="image/*" multiple onchange="handleMultiDocsSelect(this)"
                class="w-full text-xs bg-white border rounded-lg p-1.5">
       </div>
 
-      <!-- Live Preview Strip for Selected Photos -->
+      <!-- Selected Preview -->
       <div id="selectedPreviewArea" class="hidden space-y-1.5">
         <div class="flex justify-between items-center">
           <span id="selectedCountLabel" class="text-xs font-bold text-emerald-700"></span>
-          <button type="button" onclick="clearAllSelectedDocs()" class="text-[11px] text-red-600 font-bold underline">အားလုံးဖျက်မည်</button>
+          <button type="button" onclick="clearAllSelectedDocs()" class="text-[11px] text-red-600 font-bold underline">ဖျက်မည်</button>
         </div>
         <div id="selectedThumbsGrid" class="grid grid-cols-4 gap-2"></div>
       </div>
 
       <!-- Individual 8 Slots -->
       <details class="border rounded-xl p-2.5 bg-slate-50">
-        <summary class="text-xs font-bold text-slate-700 cursor-pointer">တစ်ပုံချင်းစီ သီးခြားရွေးရန် (စာရွက် ၁ – ၈)</summary>
+        <summary class="text-xs font-bold text-slate-700 cursor-pointer">တစ်ပုံချင်း ရွေးရန် (စာရွက် ၁ – ၈)</summary>
         <div id="docInputsContainer" class="grid grid-cols-1 gap-2 mt-2.5"></div>
       </details>
 
@@ -140,6 +139,14 @@
               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow mt-2 active:scale-95 transition">
         သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ ထည့်သွင်းမည်
       </button>
+
+      <!-- Single Account Lock Reset for Admin -->
+      <div class="pt-2 border-t flex items-center justify-between text-xs text-slate-500">
+        <span id="adminBoundIdText">ချိတ်ဆက်ထားသော အကောင့်: မရှိသေးပါ</span>
+        <button type="button" onclick="resetBoundAccount()" class="text-red-600 font-bold underline">
+          အကောင့်ချိတ်ဆက်မှု ဖြုတ်မည်
+        </button>
+      </div>
     </div>
 
   </main>
@@ -172,13 +179,14 @@
   </div>
 
   <footer class="text-center text-xs text-slate-400 py-3">
-    ID 30160–30700 • ပုံများကို နှိပ်၍ ကြီးကြည့်နိုင်ပါသည်
+    ပုံထည့်သွင်းထားသည့် ID များသာ ပြသပါသည် • ပုံများကို နှိပ်၍ ကြီးကြည့်နိုင်ပါသည်
   </footer>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxDxd6Bg041UbrCjmsgxBbG77oFChfG1-mx6RAO4ewBoGlFiO_6qQvjEFuM_9_9XmCbKQ/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx5HQz5G_CIJBf3CFGbzubXFaw7TySmYWZmQjafgB-x2ewZzEw_eLfv4Y1zuu5ENJokxA/exec';
     const START_ID = 30160;
     const END_ID = 30700;
+    const BOUND_ACCOUNT_KEY = 'bound_single_account_id';
 
     let modelsLoaded = false;
     let stream = null;
@@ -187,14 +195,42 @@
     const docBase64List = new Array(8).fill(null);
     let currentZoom = 1;
 
-    (function setupUI() {
-      const dl = document.getElementById('id30160To30700List');
-      for (let n = START_ID; n <= END_ID; n++) {
-        const opt = document.createElement('option');
-        opt.value = String(n);
-        dl.appendChild(opt);
-      }
+    function getBoundAccountId() {
+      return (localStorage.getItem(BOUND_ACCOUNT_KEY) || '').trim();
+    }
 
+    function setBoundAccountId(idStr) {
+      localStorage.setItem(BOUND_ACCOUNT_KEY, String(idStr).trim());
+      updateBoundAccountUI();
+    }
+
+    function resetBoundAccount() {
+      localStorage.removeItem(BOUND_ACCOUNT_KEY);
+      updateBoundAccountUI();
+      alert('အကောင့်ချိတ်ဆက်မှုကို ဖြုတ်လိုက်ပါပြီ။');
+    }
+
+    function updateBoundAccountUI() {
+      const boundId = getBoundAccountId();
+      const hintEl = document.getElementById('lockedAccountHint');
+      const idInput = document.getElementById('empIdInput');
+      const adminBoundText = document.getElementById('adminBoundIdText');
+
+      if (boundId) {
+        idInput.value = boundId;
+        idInput.readOnly = true;
+        idInput.classList.add('bg-slate-100', 'text-blue-800');
+        hintEl.innerText = `ဤစက်တွင် ID "${boundId}" တစ်ခုတည်းကိုသာ ဝင်ရောက်ခွင့် ချိတ်ဆက်ထားပါသည်`;
+        adminBoundText.innerText = `ချိတ်ဆက်ထားသော အကောင့်: ${boundId}`;
+      } else {
+        idInput.readOnly = false;
+        idInput.classList.remove('bg-slate-100', 'text-blue-800');
+        hintEl.innerText = 'ဓာတ်ပုံထည့်သွင်းထားသည့် ID ဖြင့်သာ ဝင်ရောက်နိုင်ပြီး အကောင့်တစ်ခုတည်းသာ ချိတ်ဆက်ခွင့်ရှိပါသည်';
+        adminBoundText.innerText = 'ချိတ်ဆက်ထားသော အကောင့်: မရှိသေးပါ';
+      }
+    }
+
+    (function setupUI() {
       const container = document.getElementById('docInputsContainer');
       for (let i = 0; i < 8; i++) {
         const div = document.createElement('div');
@@ -205,23 +241,8 @@
         `;
         container.appendChild(div);
       }
-
-      // Open Admin directly if ?mode=admin is in URL
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('mode') === 'admin') {
-        showAdminSection(true);
-      }
+      updateBoundAccountUI();
     })();
-
-    function stepIdBy(delta) {
-      const inp = document.getElementById('regId');
-      let cur = parseInt(inp.value, 10);
-      if (isNaN(cur)) cur = START_ID;
-      let next = cur + delta;
-      if (next < START_ID) next = END_ID;
-      if (next > END_ID) next = START_ID;
-      inp.value = String(next);
-    }
 
     function jsonpRequest(paramsObj) {
       return new Promise((resolve, reject) => {
@@ -312,24 +333,14 @@
       } catch (err) {
         document.getElementById('aiStatus').innerText = '❌ AI Model ဖွင့်မရပါ၊ အင်တာနက်လိုင်း စစ်ဆေးပါ';
       }
-
-      const idInput = document.getElementById('empIdInput');
-      if (document.getElementById('adminSection').classList.contains('hidden')) {
-        idInput.focus();
-      }
-      idInput.addEventListener('input', (e) => {
-        if (e.target.value.length >= 5) {
-          e.target.blur();
-        }
-      });
     });
 
-    function showAdminSection(isAdmin) {
+    function toggleMode() {
       const userSec = document.getElementById('userSection');
       const adminSec = document.getElementById('adminSection');
       const btn = document.getElementById('modeBtn');
       resetApp();
-      if (isAdmin) {
+      if (adminSec.classList.contains('hidden')) {
         userSec.classList.add('hidden');
         adminSec.classList.remove('hidden');
         btn.innerText = '← ဝင်ကြည့်ရန်';
@@ -337,12 +348,8 @@
         adminSec.classList.add('hidden');
         userSec.classList.remove('hidden');
         btn.innerText = '+ ဓာတ်ပုံထည့်ရန်';
+        updateBoundAccountUI();
       }
-    }
-
-    function toggleMode() {
-      const adminHidden = document.getElementById('adminSection').classList.contains('hidden');
-      showAdminSection(adminHidden);
     }
 
     async function startUserFlow() {
@@ -350,6 +357,12 @@
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
         return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+      }
+
+      // Single account lock check: block switching to another account ID
+      const boundId = getBoundAccountId();
+      if (boundId && boundId !== id) {
+        return alert(`ဤစက်တွင် အကောင့် "${boundId}" တစ်ခုတည်းကိုသာ ဝင်ရောက်ခွင့်ရှိပါသည်။ အခြားသူ၏ ID "${id}" ဖြင့် ဝင်ရောက်ခွင့် မပြုပါ။`);
       }
 
       activeId = id;
@@ -366,6 +379,11 @@
           return alert(res.message);
         }
 
+        // Bind this single account ID on first valid entry
+        if (!boundId) {
+          setBoundAccountId(id);
+        }
+
         document.getElementById('stepId').classList.add('hidden');
         document.getElementById('stepCamera').classList.remove('hidden');
         document.getElementById('scanUserName').innerText = `${res.name} (ID: ${id})`;
@@ -378,10 +396,10 @@
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
           document.getElementById('cameraBadge').innerText = 'ပထမဆုံး မျက်နှာစကန် သိမ်းဆည်းခြင်း';
           document.getElementById('captureEnrollBtn').classList.remove('hidden');
-          document.getElementById('scanInstruction').innerText = 'မျက်နှာကို ရှင်းလင်းစွာပြပြီး အောက်ပါခလုတ်ကို နှိပ်၍ သိမ်းပါ';
+          document.getElementById('scanInstruction').innerText = 'မျက်နှာကို ရှင်းလင်းစွာပြပြီး ခလုတ်နှိပ်၍ သိမ်းဆည်းပါ';
         } else {
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
-          document.getElementById('cameraBadge').innerText = 'မူရင်းမျက်နှာစကန်နှင့် တိုက်ဆိုင်စစ်ဆေးခြင်း';
+          document.getElementById('cameraBadge').innerText = 'မူရင်းမျက်နှာနှင့် တိုက်ဆိုင်စစ်ဆေးခြင်း';
           document.getElementById('captureEnrollBtn').classList.add('hidden');
           await runFaceVerification(id, res.faceDataUrl, video);
         }
@@ -399,7 +417,7 @@
 
       const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions());
       if (!det) {
-        return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။ အလင်းရောင်ကောင်းသောနေရာတွင် ကြည့်ပါ။');
+        return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
       }
 
       const canvas = document.createElement('canvas');
@@ -420,7 +438,7 @@
         if (!res.success) return alert(res.message);
 
         stopCamera();
-        alert(`ID ${activeId} ၏ မျက်နှာစကန်ကို သိမ်းဆည်းပြီးပါပြီ။ ဓာတ်ပုံများကို ပြသပေးပါမည်။`);
+        alert(`ID ${activeId} ၏ မူရင်းမျက်နှာကို သိမ်းဆည်းပြီးပါပြီ။`);
         await fetchAndShowDocs(activeId);
       } catch (e) {
         btn.disabled = false;
@@ -431,19 +449,20 @@
 
     async function runFaceVerification(id, referenceDataUrl, video) {
       const instruction = document.getElementById('scanInstruction');
-      instruction.innerText = 'မူရင်းမျက်နှာစကန်နှင့် တိုက်ဆိုင်နေပါသည်...';
+      instruction.innerText = 'မူရင်းမျက်နှာနှင့် တိုက်ဆိုင်နေပါသည်...';
 
       const refImg = await faceapi.fetchImage(referenceDataUrl);
       const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
         .withFaceLandmarks().withFaceDescriptor();
 
       if (!refDetection) {
-        alert('မူရင်းမျက်နှာစကန် ဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
+        alert('မူရင်းမျက်နှာ ဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
         resetApp();
         return;
       }
 
-      const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.50);
+      // Stricter distance threshold (0.40) to prevent unauthorized access
+      const faceMatcher = new faceapi.FaceMatcher(refDetection, 0.40);
 
       scanInterval = setInterval(async () => {
         const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
@@ -456,7 +475,7 @@
             instruction.innerText = '✓ တိုက်ဆိုင်ပါသည်! ဓာတ်ပုံများ ဖွင့်နေသည်...';
             await fetchAndShowDocs(id);
           } else {
-            instruction.innerText = '⚠️ မူရင်းမျက်နှာစကန်နှင့် မကိုက်ညီသေးပါ...';
+            instruction.innerText = '⚠️ မိမိမျက်နှာ မဟုတ်ပါ (သို့မဟုတ်) မကိုက်ညီပါ...';
           }
         }
       }, 700);
@@ -476,13 +495,13 @@
         document.getElementById('docOwnerName').innerText = `${res.name} (ID: ${id})`;
 
         const docs = res.docs || [];
-        document.getElementById('docCountText').innerText = `ဓာတ်ပုံ (${docs.length}) ပုံ ရှိပါသည် (ပုံကိုနှိပ်၍ ကြီးကြည့်ပါ)`;
+        document.getElementById('docCountText').innerText = `ထည့်သွင်းထားသော ဓာတ်ပုံ (${docs.length}) ပုံ`;
 
         const grid = document.getElementById('docsGrid');
         grid.innerHTML = '';
 
         if (docs.length === 0) {
-          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID ဖိုင်ထဲတွင် ဓာတ်ပုံ မထည့်ရသေးပါ။</div>`;
+          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID အတွက် ဓာတ်ပုံ မရှိပါ။</div>`;
           return;
         }
 
@@ -561,11 +580,11 @@
       stopCamera();
       closeZoomModal();
       activeId = '';
-      document.getElementById('empIdInput').value = '';
       document.getElementById('docsGrid').innerHTML = '';
       document.getElementById('stepCamera').classList.add('hidden');
       document.getElementById('stepDocument').classList.add('hidden');
       document.getElementById('stepId').classList.remove('hidden');
+      updateBoundAccountUI();
     }
 
     async function initRange30160To30700() {
@@ -697,8 +716,6 @@
         if (res.success) {
           document.getElementById('regName').value = '';
           clearAllSelectedDocs();
-          // နောက်တစ်ဦးအတွက် ID ကို အလိုအလျောက် တစ်ဆင့်တိုးပေးရန်
-          stepIdBy(1);
         }
       } catch (e) {
         btn.disabled = false;
