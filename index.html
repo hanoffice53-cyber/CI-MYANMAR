@@ -11,6 +11,39 @@
     body { font-family: 'Padauk', sans-serif; }
     video { transform: scaleX(-1); }
 
+    /* Sci-Fi HUD Scanner Animations */
+    @keyframes hudSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes hudReverseSpin {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    @keyframes laserSweep {
+      0%, 100% { top: 8%; opacity: 0.45; }
+      50% { top: 88%; opacity: 1; }
+    }
+    .hud-ring-outer {
+      border: 2px dashed rgba(34, 211, 238, 0.85);
+      animation: hudSpin 6s linear infinite;
+    }
+    .hud-ring-inner {
+      border: 2px solid rgba(59, 130, 246, 0.75);
+      border-top-color: #22d3ee;
+      animation: hudReverseSpin 3s linear infinite;
+    }
+    .hud-laser-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #38bdf8, transparent);
+      box-shadow: 0 0 12px #22d3ee;
+      animation: laserSweep 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
     /* Bottom Marquee Banner Animation */
     @keyframes marqueeSlide {
       0% { transform: translateX(100%); }
@@ -19,29 +52,29 @@
     .marquee-track {
       display: inline-block;
       white-space: nowrap;
-      animation: marqueeSlide 16s linear infinite;
+      animation: marqueeSlide 18s linear infinite;
     }
     .marquee-track:hover {
       animation-play-state: paused;
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between pb-10 text-slate-800">
+<body class="bg-slate-950 min-h-screen flex flex-col justify-between pb-10 text-slate-100">
 
   <!-- Header -->
-  <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
+  <header class="bg-slate-900/95 border-b border-cyan-500/30 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-30 backdrop-blur">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဖိုင်တွင်းဓာတ်ပုံစနစ်</h1>
-      <p class="text-[11px] text-blue-200">Face Match • Intrusion Marquee • Auto-Save Upload</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ SCI-FI FACE SCAN & VAULT SYSTEM</h1>
+      <p class="text-[11px] text-slate-400">Face-Only Biometric • 3s Auto-Entry • Live Intrusion Alert</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
-            class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-400">
+            class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-500/50">
       🔒 ပုံထည့်ရန်
     </button>
   </header>
 
   <!-- AI Status Banner -->
-  <div id="aiStatus" class="bg-amber-100 text-amber-800 text-xs text-center py-2 px-3 font-bold">
+  <div id="aiStatus" class="bg-amber-950/90 text-amber-300 border-b border-amber-500/30 text-xs text-center py-2 px-3 font-bold">
     ⏳ မျက်နှာစကန်စနစ် (AI) ကို ဖွင့်နေပါသည်... ခဏစောင့်ပါ
   </div>
 
@@ -49,58 +82,69 @@
   <main class="flex-grow flex items-center justify-center p-3 sm:p-4">
 
     <!-- ================= USER VIEW ================= -->
-    <div id="userSection" class="w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
+    <div id="userSection" class="w-full max-w-md bg-slate-900/90 border border-cyan-500/30 rounded-2xl shadow-2xl p-5 space-y-4">
 
       <div id="stepId">
-        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
-        <p class="text-[11px] text-slate-500 text-center mb-3">
-          နံပါတ် ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်သွားမည် • ခိုးဝင်ရန် ကြိုးစားပါက အောက်တွင် သတိပေးပြသမည်
+        <label class="block text-sm font-bold text-cyan-300 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
+        <p class="text-[11px] text-slate-400 text-center mb-3">
+          ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်ပြီး ၃ စက္ကန့်အတွင်း မျက်နှာစကန်ဖြင့် အလိုလျောက် ဝင်ရောက်မည်
         </p>
 
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
                oninput="handleFiveDigitInput(this, false)"
-               class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
+               class="w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-cyan-300 border-2 border-cyan-500/40 rounded-xl p-3 focus:border-cyan-400 focus:outline-none">
 
-        <button onclick="startLoginFlow()" id="verifyBtn" disabled
-                class="mt-4 w-full bg-blue-600 disabled:bg-slate-400 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
-          မျက်နှာစကန်ဖတ်၍ ဝင်မည်
+        <div id="autoCountdownBanner" class="hidden mt-3 bg-cyan-950/70 border border-cyan-400/40 rounded-xl p-2.5 text-center">
+          <p id="autoCountdownText" class="text-xs font-bold text-cyan-300">
+            ⚡ 3 စက္ကန့်အတွင်း မျက်နှာစကန်စနစ်သို့ ဝင်ရောက်ပါမည်...
+          </p>
+        </div>
+
+        <button onclick="startLoginFlow(true)" id="verifyBtn" disabled
+                class="mt-4 w-full bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-95 transition">
+          ⚡ မျက်နှာစကန်ဖြင့် ဝင်မည်
         </button>
       </div>
 
+      <!-- Step 2: Sci-Fi Live Camera Face Scan Only -->
       <div id="stepCamera" class="hidden space-y-4 text-center">
-        <div class="text-sm font-bold text-blue-700" id="scanUserName"></div>
-        <div id="cameraBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800"></div>
+        <div class="text-sm font-bold text-cyan-300" id="scanUserName"></div>
+        <div id="cameraBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-500/40"></div>
 
-        <div class="relative w-60 h-60 mx-auto rounded-full overflow-hidden border-4 border-blue-500 shadow-inner bg-black flex items-center justify-center">
-          <video id="videoFeed" autoplay muted playsinline class="w-full h-full object-cover"></video>
+        <!-- Sci-Fi Circular HUD Scanner -->
+        <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full hud-ring-outer pointer-events-none"></div>
+          <div class="absolute inset-2 rounded-full hud-ring-inner pointer-events-none"></div>
+          <div class="relative w-56 h-56 rounded-full overflow-hidden border-2 border-cyan-400/80 bg-black shadow-[0_0_25px_rgba(34,211,238,0.35)]">
+            <video id="videoFeed" autoplay muted playsinline class="w-full h-full object-cover"></video>
+            <div class="hud-laser-line"></div>
+          </div>
+          <div id="scanTimerPill" class="absolute -bottom-2 bg-slate-950 border border-cyan-400 text-cyan-300 text-[11px] font-bold px-3 py-0.5 rounded-full">
+            SCANNING • 3.0s
+          </div>
         </div>
 
-        <p id="scanInstruction" class="text-sm font-bold text-slate-600 animate-pulse">
-          ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
+        <p id="scanInstruction" class="text-sm font-bold text-cyan-200 animate-pulse">
+          မျက်နှာစကန်ဖတ်နေပါသည်... ကင်မရာကို တည့်တည့်ကြည့်ပါ
         </p>
 
-        <div id="fallbackPhotoCheck" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <p class="text-xs text-slate-600 font-bold">ကင်မရာ မပွင့်ပါက မျက်နှာဓာတ်ပုံ ရွေးချယ်၍ တိုက်ဆိုင်စစ်ဆေးပါ</p>
-          <input type="file" id="fallbackFaceFile" accept="image/*" onchange="verifyUploadedFaceFile(this)"
-                 class="w-full text-xs bg-white border rounded-lg p-1.5">
-        </div>
-
         <button id="captureEnrollBtn" onclick="captureAndRememberFace()"
-                class="hidden w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
+                class="hidden w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow">
           📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်
         </button>
 
-        <button onclick="resetApp()" class="text-xs text-slate-500 underline">နောက်သို့ ပြန်သွားမည်</button>
+        <button onclick="resetApp()" class="text-xs text-slate-400 hover:text-white underline">နောက်သို့ ပြန်သွားမည်</button>
       </div>
 
+      <!-- Step 3: Show All Photos Inside the Account Folder -->
       <div id="stepDocument" class="hidden space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center gap-2">
+        <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3 flex justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-700 font-bold">✓ မျက်နှာတိုက်ဆိုင် အောင်မြင်ပါပြီ</span>
-            <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-slate-800"></h2>
-            <p id="docCountText" class="text-xs text-slate-500"></p>
+            <span class="text-xs text-emerald-300 font-bold">✓ BIOMETRIC VERIFIED</span>
+            <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-white"></h2>
+            <p id="docCountText" class="text-xs text-slate-300"></p>
           </div>
-          <button onclick="resetApp()" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow shrink-0">
+          <button onclick="resetApp()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow shrink-0">
             ထွက်မည်
           </button>
         </div>
@@ -111,39 +155,39 @@
     </div>
 
     <!-- ================= PASSWORD-PROTECTED AUTO-SAVE UPLOAD SECTION (1989) ================= -->
-    <div id="uploadSection" class="hidden w-full max-w-2xl bg-white rounded-2xl shadow-lg p-5 space-y-4">
-      <div class="flex justify-between items-center border-b pb-2.5">
+    <div id="uploadSection" class="hidden w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-xl p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">ပုံထည့်သွင်းရန် (အလိုလျောက် SAVE စနစ်)</h2>
-          <p id="autoSaveStatusText" class="text-[11px] text-emerald-700 font-bold">
+          <h2 class="text-base sm:text-lg font-bold text-cyan-300">ပုံထည့်သွင်းရန် (အလိုလျောက် SAVE စနစ်)</h2>
+          <p id="autoSaveStatusText" class="text-[11px] text-emerald-400 font-bold">
             ✓ ပုံရွေးချယ်သည်နှင့် အလိုလျောက် သိမ်းဆည်းပေးပါမည်
           </p>
         </div>
-        <button onclick="exitUploadSection()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
+        <button onclick="exitUploadSection()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
           ← ပြန်သွားမည်
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border rounded-xl p-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ID နံပါတ် (30160 – 30700)</label>
+          <label class="block text-xs font-bold text-slate-300 mb-1">ID နံပါတ် (30160 – 30700)</label>
           <div class="flex gap-1.5">
             <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
                    oninput="handleFiveDigitInput(this, true)"
-                   class="w-full border-2 border-slate-300 focus:border-blue-600 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-white">
+                   class="w-full border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-slate-900 text-cyan-300">
             <button type="button" onclick="lookupIdRecord(true)" id="lookupIdBtn"
-                    class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 rounded-xl shrink-0">
+                    class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold px-3 rounded-xl shrink-0">
               ရှာမည်
             </button>
           </div>
-          <p id="lookupStatusText" class="text-[11px] text-slate-500 mt-1"></p>
+          <p id="lookupStatusText" class="text-[11px] text-slate-400 mt-1"></p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">အမည်</label>
+          <label class="block text-xs font-bold text-slate-300 mb-1">အမည်</label>
           <input type="text" id="uploadNameInput" placeholder="အမည်"
                  onchange="autoSaveNameOnly()"
-                 class="w-full border-2 border-slate-200 focus:border-blue-600 focus:outline-none rounded-xl p-2 text-sm bg-white font-bold text-slate-800">
+                 class="w-full border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2 text-sm bg-slate-900 font-bold text-white">
         </div>
       </div>
 
@@ -153,18 +197,18 @@
   </main>
 
   <!-- ================= PASSWORD MODAL (1989) ================= -->
-  <div id="passwordModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
-      <h3 class="text-base font-bold text-slate-800">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
-      <p class="text-xs text-slate-500">ပုံထည့်သွင်းရန် စကားဝှက် လိုအပ်ပါသည်</p>
+  <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
+      <h3 class="text-base font-bold text-cyan-300">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
+      <p class="text-xs text-slate-400">ပုံထည့်သွင်းရန် စကားဝှက် လိုအပ်ပါသည်</p>
       <input type="password" id="adminPassInput" inputmode="numeric" maxlength="10" placeholder="••••"
              onkeydown="if(event.key==='Enter') verifyUploadPassword()"
-             class="w-full text-center text-xl font-bold tracking-widest border-2 border-slate-300 focus:border-blue-600 focus:outline-none rounded-xl p-2.5">
+             class="w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2.5">
       <div class="flex gap-2 pt-1">
-        <button onclick="closePasswordModal()" class="w-1/2 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">
+        <button onclick="closePasswordModal()" class="w-1/2 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">
           မလုပ်တော့ပါ
         </button>
-        <button onclick="verifyUploadPassword()" class="w-1/2 bg-blue-600 text-white font-bold py-2.5 rounded-xl text-xs">
+        <button onclick="verifyUploadPassword()" class="w-1/2 bg-cyan-600 text-white font-bold py-2.5 rounded-xl text-xs">
           အတည်ပြုမည်
         </button>
       </div>
@@ -198,10 +242,10 @@
     </div>
   </div>
 
-  <!-- ================= BOTTOM INTRUSION MARQUEE BANNER (ကြော်ငြာထိုးသလို ဖော်ပြခြင်း) ================= -->
-  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-700 text-white text-xs font-bold py-2 px-3 shadow-lg z-40 overflow-hidden border-t border-red-400">
+  <!-- ================= BOTTOM INTRUSION MARQUEE BANNER ================= -->
+  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-800 text-white text-xs font-bold py-2 px-3 shadow-2xl z-40 overflow-hidden border-t border-red-400/70">
     <div id="intrusionMarqueeText" class="marquee-track">
-      🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိအကောင့်ဖြင့်သာ ဝင်ရောက်ပါ 🚨
+      🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မျက်နှာစကန်ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨
     </div>
   </div>
 
@@ -210,7 +254,7 @@
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
-    const INTRUSION_LOG_KEY = 'intrusion_attempts_log_v1';
+    const INTRUSION_LOG_KEY = 'intrusion_attempts_log_v2';
 
     const DOC_TYPES = [
       { key: 'day90', label: 'ရက် ၉၀' },
@@ -226,6 +270,8 @@
     let modelsLoaded = false;
     let stream = null;
     let scanInterval = null;
+    let autoEntryTimer = null;
+    let autoEntryCountdownInterval = null;
     let activeId = '';
     let currentAccountData = null;
     let otherMatchers = [];
@@ -239,36 +285,86 @@
     let lookupTimer = null;
     let lastLookedUpId = '';
 
-    // နံပါတ် ၅ လုံးပြည့်လျှင် ကီးဘုတ်အလိုလျောက်ပိတ်ခြင်း (Auto-hide Keyboard)
+    function clearAutoEntryTimers() {
+      if (autoEntryTimer) {
+        clearTimeout(autoEntryTimer);
+        autoEntryTimer = null;
+      }
+      if (autoEntryCountdownInterval) {
+        clearInterval(autoEntryCountdownInterval);
+        autoEntryCountdownInterval = null;
+      }
+      const banner = document.getElementById('autoCountdownBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // နံပါတ် ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်ပြီး ၃ စက္ကန့်အတွင်း အလိုလျောက်ဝင်ရောက်ခြင်း
     function handleFiveDigitInput(input, isUploadField) {
       input.value = input.value.replace(/\D/g, '').slice(0, 5);
+      clearAutoEntryTimers();
+
       if (input.value.length === 5) {
         input.blur();
+
         if (isUploadField) {
           clearTimeout(lookupTimer);
           lookupTimer = setTimeout(() => lookupIdRecord(false), 200);
+          return;
         }
+
+        const banner = document.getElementById('autoCountdownBanner');
+        const textEl = document.getElementById('autoCountdownText');
+        let remaining = 3;
+        banner.classList.remove('hidden');
+        textEl.innerText = `⚡ ${remaining} စက္ကန့်အတွင်း မျက်နှာစကန်စနစ်သို့ အလိုလျောက် ဝင်ရောက်ပါမည်...`;
+
+        autoEntryCountdownInterval = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            textEl.innerText = `⚡ ${remaining} စက္ကန့်အတွင်း မျက်နှာစကန်စနစ်သို့ အလိုလျောက် ဝင်ရောက်ပါမည်...`;
+          }
+        }, 1000);
+
+        autoEntryTimer = setTimeout(() => {
+          clearAutoEntryTimers();
+          if (modelsLoaded) {
+            startLoginFlow(false);
+          }
+        }, 3000);
       }
     }
 
-    // ခိုးဝင်သူများကို အောက်ခြေကြော်ငြာဘားတွင် မှတ်တမ်းတင်၍ ရွေ့လျားဖော်ပြခြင်း
+    // ခိုးဝင်မှုမှတ်တမ်း ပြုပြင်ခြင်း (အချိန်တိုအတွင်း ထပ်တူဖြစ်မှုကို စစ်ထုတ်ပြီး ကြော်ငြာဘားတွင် ရွေ့လျားဖော်ပြခြင်း)
     function getIntrusionLogs() {
       try {
-        return JSON.parse(localStorage.getItem(INTRUSION_LOG_KEY) || '[]');
+        const parsed = JSON.parse(localStorage.getItem(INTRUSION_LOG_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }
     }
 
     function recordIntrusionAttempt(attemptedId, detailText) {
+      const cleanId = String(attemptedId || 'UNKNOWN').trim();
+      const cleanDetail = String(detailText || 'ခိုးဝင်ရန် ကြိုးစားမှု').trim();
+      const nowStr = new Date().toLocaleTimeString('en-GB');
       const logs = getIntrusionLogs();
-      const nowStr = new Date().toLocaleString('en-GB');
+
+      // နောက်ဆုံး မှတ်တမ်းနှင့် အကြောင်းအရာတူညီပြီး စက္ကန့် ၂၀ အတွင်းဖြစ်ပါက မထပ်စေရန် ပြုပြင်ခြင်း
+      const latest = logs[0];
+      if (latest && latest.attemptedId === cleanId && latest.detail === cleanDetail && (Date.now() - (latest.ts || 0) < 20000)) {
+        return;
+      }
+
       logs.unshift({
+        ts: Date.now(),
         time: nowStr,
-        attemptedId: attemptedId || '-',
-        detail: detailText
+        attemptedId: cleanId,
+        detail: cleanDetail
       });
-      localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(logs.slice(0, 15)));
+
+      const trimmed = logs.slice(0, 12);
+      localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(trimmed));
       renderIntrusionMarquee();
     }
 
@@ -278,15 +374,15 @@
       if (!el) return;
 
       if (logs.length === 0) {
-        el.innerText = '🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID နှင့် မျက်နှာဖြင့်သာ ဝင်ရောက်ပါ 🚨';
+        el.innerText = '🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မျက်နှာစကန်ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨';
         return;
       }
 
-      const combined = logs
+      const itemsText = logs
         .slice(0, 6)
-        .map((item) => `🚨 ခိုးဝင်ရန် ကြိုးစားမှု! Target ID: ${item.attemptedId} — ${item.detail} (${item.time})`)
-        .join('   ★   ');
-      el.innerText = combined;
+        .map((item, idx) => `[#${idx + 1}] ခိုးဝင်ကြိုးစားမှု • Target ID: ${item.attemptedId} • ${item.detail} (${item.time})`)
+        .join('     ⚡     ');
+      el.innerText = `🚨 ${itemsText} 🚨`;
     }
 
     renderIntrusionMarquee();
@@ -297,33 +393,33 @@
 
       DOC_TYPES.forEach((doc, idx) => {
         const card = document.createElement('div');
-        card.className = 'border rounded-xl p-3 bg-slate-50 flex flex-col justify-between space-y-2';
+        card.className = 'border border-slate-700 rounded-xl p-3 bg-slate-950/70 flex flex-col justify-between space-y-2';
         card.innerHTML = `
           <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-slate-800">${idx + 1}. ${doc.label}</span>
-            <span id="slotBadge_${idx}" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-200 text-slate-600">
+            <span class="text-xs font-bold text-slate-200">${idx + 1}. ${doc.label}</span>
+            <span id="slotBadge_${idx}" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-400">
               ပုံမရှိသေးပါ
             </span>
           </div>
 
           <div id="slotPreviewBox_${idx}"
-               class="w-full h-28 bg-white border border-dashed border-slate-300 rounded-lg flex items-center justify-center overflow-hidden cursor-pointer"
+               class="w-full h-28 bg-slate-900 border border-dashed border-slate-700 rounded-lg flex items-center justify-center overflow-hidden cursor-pointer"
                onclick="previewSlotImage(${idx})">
-            <span class="text-[11px] text-slate-400">ပုံမရှိသေးပါ</span>
+            <span class="text-[11px] text-slate-500">ပုံမရှိသေးပါ</span>
           </div>
 
           <div class="flex items-center gap-1.5">
-            <label class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg text-center cursor-pointer">
+            <label class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg text-center cursor-pointer">
               <span id="slotUploadLabel_${idx}">ထည့်သွင်းရန်</span>
               <input type="file" id="slotFileInput_${idx}" accept="image/*" class="hidden"
                      onchange="handleAutoSaveSlotSelect(${idx}, this)">
             </label>
             <button type="button" onclick="triggerSlotEdit(${idx})"
-                    class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
+                    class="bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
               ပြင်ရန်
             </button>
             <button type="button" onclick="autoDeleteSlot(${idx})"
-                    class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
+                    class="bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
               ဖျက်ရန်
             </button>
           </div>
@@ -348,17 +444,17 @@
       const uploadLabel = document.getElementById(`slotUploadLabel_${idx}`);
 
       if (st.existingFile && !st.markedDelete) {
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40';
         badge.innerText = 'သိမ်းဆည်းပြီး';
         uploadLabel.innerText = 'ပြင်ရန်';
         box.innerHTML = `<img src="${st.existingFile.dataUrl}" class="w-full h-full object-contain">`;
         return;
       }
 
-      badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-200 text-slate-600';
+      badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-400';
       badge.innerText = 'ပုံမရှိသေးပါ';
       uploadLabel.innerText = 'ထည့်သွင်းရန်';
-      box.innerHTML = `<span class="text-[11px] text-slate-400">ပုံမရှိသေးပါ</span>`;
+      box.innerHTML = `<span class="text-[11px] text-slate-500">ပုံမရှိသေးပါ</span>`;
     }
 
     function previewSlotImage(idx) {
@@ -535,6 +631,7 @@
     }
 
     function openUploadAuth() {
+      clearAutoEntryTimers();
       document.getElementById('adminPassInput').value = '';
       document.getElementById('passwordModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
@@ -548,7 +645,7 @@
     function verifyUploadPassword() {
       const pass = document.getElementById('adminPassInput').value.trim();
       if (pass !== UPLOAD_PASSWORD) {
-        recordIntrusionAttempt('ADMIN', 'မှားယွင်းသော စကားဝှက်ဖြင့် ပုံထည့်ရန် ကြိုးစားမှု');
+        recordIntrusionAttempt('ADMIN', 'မှားယွင်းသော စကားဝှက်ဖြင့် ဝင်ရန် ကြိုးစားမှု');
         alert('❌ စကားဝှက် မှားယွင်းနေပါသည်။');
         return;
       }
@@ -663,8 +760,8 @@
         ]);
         modelsLoaded = true;
         const statusEl = document.getElementById('aiStatus');
-        statusEl.className = 'bg-emerald-100 text-emerald-800 text-xs text-center py-1.5 font-bold';
-        statusEl.innerText = '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ';
+        statusEl.className = 'bg-emerald-950/90 text-emerald-300 border-b border-emerald-500/30 text-xs text-center py-1.5 font-bold';
+        statusEl.innerText = '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (FACE-ONLY MODE)';
         document.getElementById('verifyBtn').disabled = false;
       } catch (err) {
         document.getElementById('aiStatus').innerText = '❌ AI Model ဖွင့်မရပါ၊ အင်တာနက်လိုင်း စစ်ဆေးပါ';
@@ -698,32 +795,38 @@
       return null;
     }
 
-    async function startLoginFlow() {
+    async function startLoginFlow(showInvalidAlert = true) {
+      clearAutoEntryTimers();
       const idInput = document.getElementById('empIdInput');
       idInput.blur();
       const id = idInput.value.trim();
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+        if (showInvalidAlert) {
+          alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+        }
+        return;
       }
 
       activeId = id;
       const btn = document.getElementById('verifyBtn');
       btn.disabled = true;
-      btn.innerText = 'စစ်ဆေးနေပါသည်...';
+      btn.innerText = '⚡ မျက်နှာစကန်စနစ် ဖွင့်နေပါသည်...';
 
       try {
         const res = await callBackend('checkAccount', { id });
         btn.disabled = false;
-        btn.innerText = 'မျက်နှာစကန်ဖတ်၍ ဝင်မည်';
+        btn.innerText = '⚡ မျက်နှာစကန်ဖြင့် ဝင်မည်';
 
-        if (!res.success) return alert(res.message);
+        if (!res.success) {
+          recordIntrusionAttempt(id, 'အကောင့်မတွေ့ရှိဘဲ ဝင်ရောက်ရန် ကြိုးစားမှု');
+          return alert(res.message);
+        }
 
         currentAccountData = res;
         document.getElementById('stepId').classList.add('hidden');
         document.getElementById('stepCamera').classList.remove('hidden');
         document.getElementById('scanUserName').innerText = `${res.name} (ID: ${id})`;
-        document.getElementById('fallbackPhotoCheck').classList.remove('hidden');
 
         otherMatchers = await buildOtherAccountMatchers(res.otherEnrolledFaces);
 
@@ -732,80 +835,27 @@
           stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
           video.srcObject = stream;
         } catch (camErr) {
-          document.getElementById('scanInstruction').innerText = '⚠️ ကင်မရာ မတွေ့ပါ — အောက်ပါ ဓာတ်ပုံရွေးချယ်မှုမှ စစ်ဆေးပါ';
+          stopCamera();
+          recordIntrusionAttempt(id, 'ကင်မရာခွင့်ပြုချက်မရှိဘဲ ဝင်ရန် ကြိုးစားမှု');
+          alert('❌ မျက်နှာစကန်စနစ်ဖြင့်သာ ဝင်ရောက်နိုင်ပါသည်။ ကင်မရာကို ဖွင့်၍ ခွင့်ပြုချက်ပေးပါ။');
+          resetApp();
+          return;
         }
 
         if (!res.isEnrolled) {
-          document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
-          document.getElementById('cameraBadge').innerText = 'မျက်နှာကို မှတ်သားခြင်း';
+          document.getElementById('cameraBadge').innerText = 'NEW BIOMETRIC ENROLLMENT';
           document.getElementById('captureEnrollBtn').classList.remove('hidden');
+          document.getElementById('scanInstruction').innerText = 'မျက်နှာတည့်တည့်ကြည့်ပြီး မှတ်သားသိမ်းဆည်းပါ...';
         } else {
-          document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
-          document.getElementById('cameraBadge').innerText = 'မျက်နှာတိုက်ဆိုင်စစ်ဆေးခြင်း';
+          document.getElementById('cameraBadge').innerText = 'LIVE BIOMETRIC VERIFICATION';
           document.getElementById('captureEnrollBtn').classList.add('hidden');
-          if (stream) {
-            await runVerificationAndCrossCheck(id, res.currentFaceDataUrl, video);
-          }
+          await runThreeSecondSciFiScan(id, res.currentFaceDataUrl, video);
         }
       } catch (e) {
         btn.disabled = false;
-        btn.innerText = 'မျက်နှာစကန်ဖတ်၍ ဝင်မည်';
+        btn.innerText = '⚡ မျက်နှာစကန်ဖြင့် ဝင်မည်';
         alert(e.message);
       }
-    }
-
-    async function evaluateDescriptorForCurrentId(descriptor, base64ForEnroll) {
-      const otherHit = findMatchingOtherAccount(descriptor);
-      if (otherHit) {
-        stopCamera();
-        recordIntrusionAttempt(activeId, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ဝင်ရန် ကြိုးစားမှု`);
-        alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${activeId}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
-        resetApp();
-        return;
-      }
-
-      if (!currentAccountData || !currentAccountData.isEnrolled) {
-        if (!base64ForEnroll) return;
-        const res = await callBackend('enrollFace', { id: activeId, faceImage: base64ForEnroll });
-        if (!res.success) return alert(res.message);
-        stopCamera();
-        alert(`ID ${activeId} အတွက် မျက်နှာကို မှတ်သားပြီးပါပြီ။`);
-        await fetchAndShowFolderPhotos(activeId);
-        return;
-      }
-
-      const refImg = await faceapi.fetchImage(currentAccountData.currentFaceDataUrl);
-      const refDet = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
-        .withFaceLandmarks().withFaceDescriptor();
-      if (!refDet) {
-        alert('မှတ်သားထားသော မျက်နှာဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
-        resetApp();
-        return;
-      }
-
-      const ownMatcher = new faceapi.FaceMatcher(refDet, 0.42);
-      const ownMatch = ownMatcher.findBestMatch(descriptor);
-      if (ownMatch.label !== 'unknown') {
-        stopCamera();
-        await fetchAndShowFolderPhotos(activeId);
-      } else {
-        recordIntrusionAttempt(activeId, 'မျက်နှာမကိုက်ညီဘဲ အကောင့်ထဲ ဝင်ရန် ကြိုးစားမှု');
-        alert(`❌ သတိပေးချက်! မျက်နှာတူညီမှု မရှိပါ။ ID "${activeId}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
-        resetApp();
-      }
-    }
-
-    async function verifyUploadedFaceFile(input) {
-      if (!input.files || !input.files[0]) return;
-      const b64 = await compressImage(input.files[0], 800, 0.85);
-      const img = await faceapi.fetchImage(b64);
-      const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
-        .withFaceLandmarks().withFaceDescriptor();
-      if (!det) {
-        input.value = '';
-        return alert('ရွေးချယ်ထားသော ဓာတ်ပုံတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
-      }
-      await evaluateDescriptorForCurrentId(det.descriptor, b64);
     }
 
     async function captureAndRememberFace() {
@@ -816,18 +866,33 @@
         return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
       }
 
+      const otherHit = findMatchingOtherAccount(det.descriptor);
+      if (otherHit) {
+        stopCamera();
+        recordIntrusionAttempt(activeId, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ဝင်ရန် ကြိုးစားမှု`);
+        alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${activeId}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
+        resetApp();
+        return;
+      }
+
       const canvas = document.createElement('canvas');
       canvas.width = 480;
       canvas.height = Math.round((video.videoHeight / (video.videoWidth || 640)) * 480);
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       const faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
 
-      await evaluateDescriptorForCurrentId(det.descriptor, faceBase64);
+      const res = await callBackend('enrollFace', { id: activeId, faceImage: faceBase64 });
+      if (!res.success) return alert(res.message);
+
+      stopCamera();
+      await fetchAndShowFolderPhotos(activeId);
     }
 
-    async function runVerificationAndCrossCheck(id, referenceDataUrl, video) {
+    // ၃ စက္ကန့်အတွင်း သိပ္ပံဆန်ဆန် မျက်နှာတိုက်ဆိုင်စစ်ဆေးပြီး အလိုလျောက်ဝင်ရောက်ခြင်း
+    async function runThreeSecondSciFiScan(id, referenceDataUrl, video) {
       const instruction = document.getElementById('scanInstruction');
-      instruction.innerText = 'မျက်နှာတိုက်ဆိုင်စစ်ဆေးနေပါသည်...';
+      const timerPill = document.getElementById('scanTimerPill');
+      instruction.innerText = '⚡ 3s BIOMETRIC SCAN ACTIVE — မျက်နှာကို တည့်တည့်ထားပါ...';
 
       const refImg = await faceapi.fetchImage(referenceDataUrl);
       const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
@@ -840,33 +905,49 @@
       }
 
       const ownMatcher = new faceapi.FaceMatcher(refDetection, 0.42);
+      const startTime = Date.now();
+      const totalDurationMs = 3000;
+      let matched = false;
 
       scanInterval = setInterval(async () => {
+        const elapsed = Date.now() - startTime;
+        const leftSec = Math.max(0, (totalDurationMs - elapsed) / 1000).toFixed(1);
+        timerPill.innerText = `SCANNING • ${leftSec}s`;
+
         const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks().withFaceDescriptor();
-        if (liveDetection) {
-          const ownMatch = ownMatcher.findBestMatch(liveDetection.descriptor);
-          if (ownMatch.label !== 'unknown') {
-            clearInterval(scanInterval);
-            stopCamera();
-            instruction.innerText = '✓ မျက်နှာတိုက်ဆိုင်ပါသည်! ဖိုင်တွင်းရှိ ဓာတ်ပုံများ ဖွင့်နေသည်...';
-            await fetchAndShowFolderPhotos(id);
-            return;
-          }
 
+        if (liveDetection) {
           const otherHit = findMatchingOtherAccount(liveDetection.descriptor);
           if (otherHit) {
             clearInterval(scanInterval);
             stopCamera();
-            recordIntrusionAttempt(id, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ဝင်ရန် ကြိုးစားမှု`);
+            recordIntrusionAttempt(id, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ခိုးဝင်ရန် ကြိုးစားမှု`);
             alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${id}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
             resetApp();
             return;
           }
 
-          instruction.innerText = '⚠️ မျက်နှာ မကိုက်ညီသေးပါ... မိမိမျက်နှာဖြင့် ပြန်လည်စစ်ဆေးပါ';
+          const ownMatch = ownMatcher.findBestMatch(liveDetection.descriptor);
+          if (ownMatch.label !== 'unknown') {
+            matched = true;
+            clearInterval(scanInterval);
+            stopCamera();
+            timerPill.innerText = 'ACCESS GRANTED';
+            instruction.innerText = '✓ မျက်နှာတိုက်ဆိုင်ပါသည်! အလိုလျောက် ဝင်ရောက်နေသည်...';
+            await fetchAndShowFolderPhotos(id);
+            return;
+          }
         }
-      }, 700);
+
+        if (elapsed >= totalDurationMs && !matched) {
+          clearInterval(scanInterval);
+          stopCamera();
+          recordIntrusionAttempt(id, '၃ စက္ကန့်အတွင်း မျက်နှာမကိုက်ညီဘဲ ဝင်ရန် ကြိုးစားမှု');
+          alert(`❌ ၃ စက္ကန့်အတွင်း မျက်နှာတူညီမှု မတွေ့ရှိပါ။ ID "${id}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
+          resetApp();
+        }
+      }, 250);
     }
 
     async function fetchAndShowFolderPhotos(id) {
@@ -889,24 +970,24 @@
         grid.innerHTML = '';
 
         if (photos.length === 0) {
-          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-500 py-6">ဤ ID ဖိုင်အတွင်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
+          grid.innerHTML = `<div class="col-span-2 text-center text-sm text-slate-400 py-6">ဤ ID ဖိုင်အတွင်း ဓာတ်ပုံ မရှိသေးပါ။</div>`;
           return;
         }
 
         photos.forEach((p) => {
           const card = document.createElement('div');
-          card.className = 'border rounded-xl overflow-hidden bg-slate-50 shadow-sm flex flex-col justify-between';
+          card.className = 'border border-slate-700 rounded-xl overflow-hidden bg-slate-950 shadow-sm flex flex-col justify-between';
           card.innerHTML = `
             <div class="relative cursor-pointer" onclick="openZoomModal('${p.label}', '${p.dataUrl}', '${p.name}')">
               <img src="${p.dataUrl}" alt="${p.label}" class="w-full h-36 object-cover">
-              <span class="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">
+              <span class="absolute bottom-1.5 right-1.5 bg-black/80 text-cyan-300 text-[10px] px-2 py-0.5 rounded-md font-bold border border-cyan-500/30">
                 🔍 ကြီးကြည့်ရန်
               </span>
             </div>
-            <div class="p-2 flex items-center justify-between bg-white border-t">
-              <span class="text-xs font-bold text-slate-700 truncate">${p.label}</span>
+            <div class="p-2 flex items-center justify-between bg-slate-900 border-t border-slate-800">
+              <span class="text-xs font-bold text-slate-200 truncate">${p.label}</span>
               <button onclick="openZoomModal('${p.label}', '${p.dataUrl}', '${p.name}')"
-                      class="text-[11px] bg-blue-600 text-white px-2 py-1 rounded font-bold shrink-0">
+                      class="text-[11px] bg-cyan-600 text-white px-2 py-1 rounded font-bold shrink-0">
                 ချဲ့ကြည့်
               </button>
             </div>
@@ -965,14 +1046,13 @@
     }
 
     function resetApp() {
+      clearAutoEntryTimers();
       stopCamera();
       closeZoomModal();
       activeId = '';
       currentAccountData = null;
       otherMatchers = [];
       document.getElementById('empIdInput').value = '';
-      document.getElementById('fallbackFaceFile').value = '';
-      document.getElementById('fallbackPhotoCheck').classList.add('hidden');
       document.getElementById('docsGrid').innerHTML = '';
       document.getElementById('stepCamera').classList.add('hidden');
       document.getElementById('stepDocument').classList.add('hidden');
