@@ -317,6 +317,11 @@
     let otherMatchers = [];
     let currentZoom = 1;
 
+    const mobileDetectorOptions = () => new faceapi.TinyFaceDetectorOptions({
+      inputSize: 224,
+      scoreThreshold: 0.45
+    });
+
     const slotState = DOC_TYPES.map(() => ({
       existingFile: null,
       markedDelete: false
@@ -468,7 +473,6 @@
       });
     })();
 
-    // စကန်ကင်မရာ ဖွင့်/ပိတ်/လှည့်/ရိုက်ယူ SAVE လုပ်ခြင်း
     async function openDocScanCamera(idx) {
       const id = document.getElementById('uploadIdInput').value.trim();
       const num = Number(id);
@@ -491,6 +495,7 @@
           audio: false
         });
         video.srcObject = docScanStream;
+        await video.play().catch(() => {});
       } catch (err) {
         try {
           docScanStream = await navigator.mediaDevices.getUserMedia({
@@ -498,6 +503,7 @@
             audio: false
           });
           video.srcObject = docScanStream;
+          await video.play().catch(() => {});
         } catch (fallbackErr) {
           alert('❌ စကန်ကင်မရာ ဖွင့်မရပါ။ ကင်မရာခွင့်ပြုချက်ကို စစ်ဆေးပါ။');
           closeDocScanModal();
@@ -908,7 +914,7 @@
         modelsLoaded = true;
         const statusEl = document.getElementById('aiStatus');
         statusEl.className = 'bg-emerald-950/90 text-emerald-300 border-b border-emerald-500/30 text-xs text-center py-1.5 font-bold';
-        statusEl.innerText = '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (FACE-ONLY MODE)';
+        statusEl.innerText = '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (MOBILE OPTIMIZED)';
         document.getElementById('verifyBtn').disabled = false;
       } catch (err) {
         document.getElementById('aiStatus').innerText = '❌ AI Model ဖွင့်မရပါ၊ အင်တာနက်လိုင်း စစ်ဆေးပါ';
@@ -920,13 +926,13 @@
       for (const item of (otherFaces || [])) {
         try {
           const img = await faceapi.fetchImage(item.faceDataUrl);
-          const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+          const det = await faceapi.detectSingleFace(img, mobileDetectorOptions())
             .withFaceLandmarks().withFaceDescriptor();
           if (det) {
             matchers.push({
               ownerId: item.id,
               ownerName: item.name,
-              matcher: new faceapi.FaceMatcher(det, 0.42)
+              matcher: new faceapi.FaceMatcher(det, 0.45)
             });
           }
         } catch (e) {}
@@ -979,8 +985,12 @@
 
         const video = document.getElementById('videoFeed');
         try {
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+            audio: false
+          });
           video.srcObject = stream;
+          await video.play().catch(() => {});
         } catch (camErr) {
           stopCamera();
           recordIntrusionAttempt(id, 'ကင်မရာခွင့်ပြုချက်မရှိဘဲ ဝင်ရန် ကြိုးစားမှု');
@@ -1007,7 +1017,10 @@
 
     async function captureAndRememberFace() {
       const video = document.getElementById('videoFeed');
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+      if (!video || video.readyState < 2) {
+        return alert('ကင်မရာပုံ မပေါ်သေးပါ။ ခဏစောင့်ပါ။');
+      }
+      const det = await faceapi.detectSingleFace(video, mobileDetectorOptions())
         .withFaceLandmarks().withFaceDescriptor();
       if (!det) {
         return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
@@ -1041,7 +1054,7 @@
       instruction.innerText = '⚡ 3s BIOMETRIC SCAN ACTIVE — မျက်နှာကို တည့်တည့်ထားပါ...';
 
       const refImg = await faceapi.fetchImage(referenceDataUrl);
-      const refDetection = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
+      const refDetection = await faceapi.detectSingleFace(refImg, mobileDetectorOptions())
         .withFaceLandmarks().withFaceDescriptor();
 
       if (!refDetection) {
@@ -1050,50 +1063,61 @@
         return;
       }
 
-      const ownMatcher = new faceapi.FaceMatcher(refDetection, 0.42);
+      const ownMatcher = new faceapi.FaceMatcher(refDetection, 0.45);
       const startTime = Date.now();
-      const totalDurationMs = 3000;
+      const hudCountdownMs = 3000;
+      const maxScanWindowMs = 5500;
       let matched = false;
+      let isDetecting = false;
 
       scanInterval = setInterval(async () => {
+        if (isDetecting) return;
         const elapsed = Date.now() - startTime;
-        const leftSec = Math.max(0, (totalDurationMs - elapsed) / 1000).toFixed(1);
-        timerPill.innerText = `SCANNING • ${leftSec}s`;
+        const leftSec = Math.max(0, (hudCountdownMs - elapsed) / 1000).toFixed(1);
+        timerPill.innerText = elapsed <= hudCountdownMs ? `SCANNING • ${leftSec}s` : 'VERIFYING FACE...';
 
-        const liveDetection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-          .withFaceLandmarks().withFaceDescriptor();
+        if (!video || video.readyState < 2) return;
 
-        if (liveDetection) {
-          const otherHit = findMatchingOtherAccount(liveDetection.descriptor);
-          if (otherHit) {
+        isDetecting = true;
+        try {
+          const liveDetection = await faceapi.detectSingleFace(video, mobileDetectorOptions())
+            .withFaceLandmarks().withFaceDescriptor();
+
+          if (liveDetection) {
+            const otherHit = findMatchingOtherAccount(liveDetection.descriptor);
+            if (otherHit) {
+              matched = true;
+              clearInterval(scanInterval);
+              stopCamera();
+              recordIntrusionAttempt(id, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ခိုးဝင်ရန် ကြိုးစားမှု`);
+              alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${id}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
+              resetApp();
+              return;
+            }
+
+            const ownMatch = ownMatcher.findBestMatch(liveDetection.descriptor);
+            if (ownMatch.label !== 'unknown') {
+              matched = true;
+              clearInterval(scanInterval);
+              stopCamera();
+              timerPill.innerText = 'ACCESS GRANTED';
+              instruction.innerText = '✓ မျက်နှာတိုက်ဆိုင်ပါသည်! အလိုလျောက် ဝင်ရောက်နေသည်...';
+              await fetchAndShowFolderPhotos(id);
+              return;
+            }
+          }
+
+          if (elapsed >= maxScanWindowMs && !matched) {
             clearInterval(scanInterval);
             stopCamera();
-            recordIntrusionAttempt(id, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ခိုးဝင်ရန် ကြိုးစားမှု`);
-            alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${id}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
+            recordIntrusionAttempt(id, 'မျက်နှာမကိုက်ညီဘဲ ဝင်ရန် ကြိုးစားမှု');
+            alert(`❌ မျက်နှာတူညီမှု မတွေ့ရှိပါ။ ID "${id}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
             resetApp();
-            return;
           }
-
-          const ownMatch = ownMatcher.findBestMatch(liveDetection.descriptor);
-          if (ownMatch.label !== 'unknown') {
-            matched = true;
-            clearInterval(scanInterval);
-            stopCamera();
-            timerPill.innerText = 'ACCESS GRANTED';
-            instruction.innerText = '✓ မျက်နှာတိုက်ဆိုင်ပါသည်! အလိုလျောက် ဝင်ရောက်နေသည်...';
-            await fetchAndShowFolderPhotos(id);
-            return;
-          }
+        } finally {
+          isDetecting = false;
         }
-
-        if (elapsed >= totalDurationMs && !matched) {
-          clearInterval(scanInterval);
-          stopCamera();
-          recordIntrusionAttempt(id, '၃ စက္ကန့်အတွင်း မျက်နှာမကိုက်ညီဘဲ ဝင်ရန် ကြိုးစားမှု');
-          alert(`❌ ၃ စက္ကန့်အတွင်း မျက်နှာတူညီမှု မတွေ့ရှိပါ။ ID "${id}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
-          resetApp();
-        }
-      }, 250);
+      }, 300);
     }
 
     async function fetchAndShowFolderPhotos(id) {
