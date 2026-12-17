@@ -18,7 +18,7 @@
   <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
     <div>
       <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဖိုင်တွင်းဓာတ်ပုံစနစ်</h1>
-      <p class="text-[11px] text-blue-200">Face Memory • Cross-ID Alert • Document Manager</p>
+      <p class="text-[11px] text-blue-200">Face Match • Other-ID Block • Auto-Save Upload</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
             class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-400">
@@ -40,10 +40,10 @@
       <div id="stepId">
         <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ</label>
         <p class="text-[11px] text-slate-500 text-center mb-3">
-          ဝင်ရောက်လျှင် မျက်နှာကို မှတ်သားထားမည် • အခြား ID ဖြင့် ဝင်လျှင် သတိပေးတားဆီးမည်
+          မျက်နှာတိုက်ဆိုင်စစ်ဆေးမည် • အခြားသူအကောင့် ဝင်ရောက်ပါက သတိပေးတားမြစ်မည်
         </p>
 
-        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30160"
+        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
                class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
 
         <button onclick="startLoginFlow()" id="verifyBtn" disabled
@@ -56,13 +56,20 @@
         <div class="text-sm font-bold text-blue-700" id="scanUserName"></div>
         <div id="cameraBadge" class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800"></div>
 
-        <div class="relative w-60 h-60 mx-auto rounded-full overflow-hidden border-4 border-blue-500 shadow-inner bg-black">
+        <div class="relative w-60 h-60 mx-auto rounded-full overflow-hidden border-4 border-blue-500 shadow-inner bg-black flex items-center justify-center">
           <video id="videoFeed" autoplay muted playsinline class="w-full h-full object-cover"></video>
         </div>
 
         <p id="scanInstruction" class="text-sm font-bold text-slate-600 animate-pulse">
           ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
         </p>
+
+        <!-- Fallback photo check if camera is unavailable or blocked -->
+        <div id="fallbackPhotoCheck" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <p class="text-xs text-slate-600 font-bold">ကင်မရာ မပွင့်ပါက မျက်နှာဓာတ်ပုံ ရွေးချယ်၍ တိုက်ဆိုင်စစ်ဆေးပါ</p>
+          <input type="file" id="fallbackFaceFile" accept="image/*" onchange="verifyUploadedFaceFile(this)"
+                 class="w-full text-xs bg-white border rounded-lg p-1.5">
+        </div>
 
         <button id="captureEnrollBtn" onclick="captureAndRememberFace()"
                 class="hidden w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">
@@ -75,7 +82,7 @@
       <div id="stepDocument" class="hidden space-y-4">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-700 font-bold">✓ အကောင့်အတည်ပြုပြီး</span>
+            <span class="text-xs text-emerald-700 font-bold">✓ မျက်နှာတိုက်ဆိုင် အောင်မြင်ပါပြီ</span>
             <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-slate-800"></h2>
             <p id="docCountText" class="text-xs text-slate-500"></p>
           </div>
@@ -89,12 +96,14 @@
 
     </div>
 
-    <!-- ================= PASSWORD-PROTECTED UPLOAD & DOC MANAGER (1989) ================= -->
+    <!-- ================= PASSWORD-PROTECTED AUTO-SAVE UPLOAD SECTION (1989) ================= -->
     <div id="uploadSection" class="hidden w-full max-w-2xl bg-white rounded-2xl shadow-lg p-5 space-y-4">
       <div class="flex justify-between items-center border-b pb-2.5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">စာရွက်စာတမ်း ပုံထည့်ရန် / ပြင်ရန် / ဖျက်ရန်</h2>
-          <p class="text-[11px] text-emerald-700 font-bold">✓ စကားဝှက် အတည်ပြုပြီး • ID ရိုက်ထည့်လျှင် အမည်နှင့် ပုံများ ပြသပေးမည်</p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">ပုံထည့်သွင်းရန် (အလိုလျောက် SAVE စနစ်)</h2>
+          <p id="autoSaveStatusText" class="text-[11px] text-emerald-700 font-bold">
+            ✓ ပုံရွေးချယ်သည်နှင့် အလိုလျောက် သိမ်းဆည်းပေးပါမည်
+          </p>
         </div>
         <button onclick="exitUploadSection()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
           ← ပြန်သွားမည်
@@ -106,7 +115,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">ID နံပါတ် (30160 – 30700)</label>
           <div class="flex gap-1.5">
-            <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30179"
+            <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
                    oninput="onUploadIdTyping()"
                    class="w-full border-2 border-slate-300 focus:border-blue-600 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-white">
             <button type="button" onclick="lookupIdRecord(true)" id="lookupIdBtn"
@@ -119,28 +128,14 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">အမည်</label>
-          <input type="text" id="uploadNameInput" placeholder="အမည် ထည့်သွင်းရန်"
+          <input type="text" id="uploadNameInput" placeholder="အမည်"
+                 onchange="autoSaveNameOnly()"
                  class="w-full border-2 border-slate-200 focus:border-blue-600 focus:outline-none rounded-xl p-2 text-sm bg-white font-bold text-slate-800">
         </div>
       </div>
 
-      <!-- Existing Folder Photos Viewer -->
-      <div id="folderPhotosBox" class="hidden border rounded-xl p-3 bg-blue-50/50 space-y-2">
-        <div class="flex justify-between items-center">
-          <h3 class="text-xs font-bold text-blue-900">📁 ဖိုင်အတွင်းရှိ လက်ရှိပုံများ</h3>
-          <span id="folderPhotosCount" class="text-[11px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full"></span>
-        </div>
-        <div id="folderPhotosGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-      </div>
-
-      <!-- 8 Document Slots (ထည့်သွင်းရန် / ပြင်ဆင်ရန် / ဖျက်ရန်) -->
+      <!-- 8 Document Slots (Auto-Save on select) -->
       <div id="docSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-      <!-- Save All Button -->
-      <button onclick="saveAllDocChanges()" id="uploadSubmitBtn"
-              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow active:scale-95 transition">
-        သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ သိမ်းဆည်းမည်
-      </button>
     </div>
 
   </main>
@@ -149,7 +144,7 @@
   <div id="passwordModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 class="text-base font-bold text-slate-800">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
-      <p class="text-xs text-slate-500">ပုံထည့်သွင်းရန် / ပြင်ရန် စကားဝှက် လိုအပ်ပါသည်</p>
+      <p class="text-xs text-slate-500">ပုံထည့်သွင်းရန် စကားဝှက် လိုအပ်ပါသည်</p>
       <input type="password" id="adminPassInput" inputmode="numeric" maxlength="10" placeholder="••••"
              onkeydown="if(event.key==='Enter') verifyUploadPassword()"
              class="w-full text-center text-xl font-bold tracking-widest border-2 border-slate-300 focus:border-blue-600 focus:outline-none rounded-xl p-2.5">
@@ -201,7 +196,6 @@
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
 
-    // သတ်မှတ်ထားသော စာရွက်စာတမ်း (၈) မျိုး
     const DOC_TYPES = [
       { key: 'day90', label: 'ရက် ၉၀' },
       { key: 'passport', label: 'ပတ်စပို့' },
@@ -217,13 +211,12 @@
     let stream = null;
     let scanInterval = null;
     let activeId = '';
+    let currentAccountData = null;
     let otherMatchers = [];
     let currentZoom = 1;
 
-    // slotState[idx] = { existingFile: {fileId, name, dataUrl} | null, pendingBase64: string | null, markedDelete: boolean }
     const slotState = DOC_TYPES.map(() => ({
       existingFile: null,
-      pendingBase64: null,
       markedDelete: false
     }));
 
@@ -255,13 +248,13 @@
             <label class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg text-center cursor-pointer">
               <span id="slotUploadLabel_${idx}">ထည့်သွင်းရန်</span>
               <input type="file" id="slotFileInput_${idx}" accept="image/*" class="hidden"
-                     onchange="handleSlotFileSelect(${idx}, this)">
+                     onchange="handleAutoSaveSlotSelect(${idx}, this)">
             </label>
             <button type="button" onclick="triggerSlotEdit(${idx})"
                     class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
               ပြင်ရန်
             </button>
-            <button type="button" onclick="markSlotDelete(${idx})"
+            <button type="button" onclick="autoDeleteSlot(${idx})"
                     class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold py-1.5 px-2.5 rounded-lg">
               ဖျက်ရန်
             </button>
@@ -273,7 +266,7 @@
 
     function resetAllSlotsUI() {
       for (let i = 0; i < DOC_TYPES.length; i++) {
-        slotState[i] = { existingFile: null, pendingBase64: null, markedDelete: false };
+        slotState[i] = { existingFile: null, markedDelete: false };
         const inp = document.getElementById(`slotFileInput_${i}`);
         if (inp) inp.value = '';
         renderSlot(i);
@@ -286,29 +279,11 @@
       const box = document.getElementById(`slotPreviewBox_${idx}`);
       const uploadLabel = document.getElementById(`slotUploadLabel_${idx}`);
 
-      const activeImgUrl = st.markedDelete ? null : (st.pendingBase64 || (st.existingFile ? st.existingFile.dataUrl : null));
-
-      if (st.markedDelete) {
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-100 text-red-700';
-        badge.innerText = 'ဖျက်ရန် ရွေးထားသည်';
-        uploadLabel.innerText = 'ထည့်သွင်းရန်';
-        box.innerHTML = `<span class="text-[11px] text-red-600 font-bold">ဖျက်သိမ်းမည် (သိမ်းဆည်းရန် နှိပ်ပါ)</span>`;
-        return;
-      }
-
-      if (st.pendingBase64) {
+      if (st.existingFile && !st.markedDelete) {
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
-        badge.innerText = st.existingFile ? 'ပြင်ဆင်ထားသောပုံ' : 'ပုံအသစ် ရွေးထားသည်';
+        badge.innerText = 'သိမ်းဆည်းပြီး';
         uploadLabel.innerText = 'ပြင်ရန်';
-        box.innerHTML = `<img src="${activeImgUrl}" class="w-full h-full object-contain">`;
-        return;
-      }
-
-      if (st.existingFile) {
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800';
-        badge.innerText = 'ရှိပြီးသားပုံ';
-        uploadLabel.innerText = 'ပြင်ရန်';
-        box.innerHTML = `<img src="${activeImgUrl}" class="w-full h-full object-contain">`;
+        box.innerHTML = `<img src="${st.existingFile.dataUrl}" class="w-full h-full object-contain">`;
         return;
       }
 
@@ -320,34 +295,14 @@
 
     function previewSlotImage(idx) {
       const st = slotState[idx];
-      if (st.markedDelete) return;
-      const imgUrl = st.pendingBase64 || (st.existingFile ? st.existingFile.dataUrl : null);
-      if (!imgUrl) return;
+      if (!st.existingFile || st.markedDelete) return;
       const idVal = document.getElementById('uploadIdInput').value.trim() || 'ID';
-      openZoomModal(`${idVal} - ${DOC_TYPES[idx].label}`, imgUrl, `${idVal}_${DOC_TYPES[idx].key}.jpg`);
+      openZoomModal(`${idVal} - ${DOC_TYPES[idx].label}`, st.existingFile.dataUrl, `${idVal}_${DOC_TYPES[idx].key}.jpg`);
     }
 
     function triggerSlotEdit(idx) {
       const inp = document.getElementById(`slotFileInput_${idx}`);
       if (inp) inp.click();
-    }
-
-    function markSlotDelete(idx) {
-      const st = slotState[idx];
-      if (!st.existingFile && !st.pendingBase64) {
-        return alert(`${DOC_TYPES[idx].label} နေရာတွင် ဖျက်ရန်ပုံ မရှိပါ။`);
-      }
-      if (st.pendingBase64 && !st.existingFile) {
-        st.pendingBase64 = null;
-        st.markedDelete = false;
-        const inp = document.getElementById(`slotFileInput_${idx}`);
-        if (inp) inp.value = '';
-        renderSlot(idx);
-        return;
-      }
-      st.pendingBase64 = null;
-      st.markedDelete = true;
-      renderSlot(idx);
     }
 
     function compressImage(file, maxWidth, quality) {
@@ -370,12 +325,83 @@
       });
     }
 
-    async function handleSlotFileSelect(idx, input) {
+    // ပုံရွေးချယ်သည်နှင့် အလိုလျောက် SAVE လုပ်ခြင်း
+    async function handleAutoSaveSlotSelect(idx, input) {
       if (!input.files || !input.files[0]) return;
-      const b64 = await compressImage(input.files[0], 1100, 0.78);
-      slotState[idx].pendingBase64 = b64;
-      slotState[idx].markedDelete = false;
-      renderSlot(idx);
+      const id = document.getElementById('uploadIdInput').value.trim();
+      const num = Number(id);
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
+        input.value = '';
+        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း အရင်ရိုက်ထည့်ပါ။`);
+      }
+
+      const name = document.getElementById('uploadNameInput').value.trim();
+      const statusEl = document.getElementById('autoSaveStatusText');
+      statusEl.innerText = `⏳ ID ${id} (${DOC_TYPES[idx].label}) ပုံကို အလိုလျောက် SAVE နေပါသည်...`;
+
+      try {
+        const b64 = await compressImage(input.files[0], 1100, 0.78);
+        const existing = slotState[idx].existingFile;
+
+        await callBackend('saveOrUpdatePhotos', {
+          data: {
+            id: id,
+            name: name,
+            newPhotos: existing && existing.fileId ? [] : [b64],
+            replaceFileId: existing && existing.fileId ? existing.fileId : '',
+            replaceFileName: `${id}_${DOC_TYPES[idx].key}.jpg`,
+            replaceImageBase64: existing && existing.fileId ? b64 : ''
+          }
+        });
+
+        slotState[idx].existingFile = {
+          fileId: existing ? existing.fileId : '',
+          name: `${id}_${DOC_TYPES[idx].key}.jpg`,
+          dataUrl: b64
+        };
+        slotState[idx].markedDelete = false;
+        renderSlot(idx);
+        statusEl.innerText = `✓ ID ${id} (${DOC_TYPES[idx].label}) ပုံကို အလိုလျောက် SAVE ပြီးပါပြီ`;
+      } catch (e) {
+        statusEl.innerText = '❌ Auto-Save မအောင်မြင်ပါ';
+        alert(e.message);
+      }
+    }
+
+    async function autoDeleteSlot(idx) {
+      const st = slotState[idx];
+      if (!st.existingFile || !st.existingFile.fileId) {
+        return alert(`${DOC_TYPES[idx].label} နေရာတွင် ဖျက်ရန်ပုံ မရှိပါ။`);
+      }
+      if (!confirm(`${DOC_TYPES[idx].label} ပုံကို ဖျက်သိမ်းရန် သေချာပါသလား?`)) return;
+
+      const id = document.getElementById('uploadIdInput').value.trim();
+      const statusEl = document.getElementById('autoSaveStatusText');
+      statusEl.innerText = `⏳ ${DOC_TYPES[idx].label} ပုံကို ဖျက်နေပါသည်...`;
+
+      try {
+        await callBackend('deleteFolderPhoto', { id: id, fileId: st.existingFile.fileId });
+        st.existingFile = null;
+        st.markedDelete = false;
+        renderSlot(idx);
+        statusEl.innerText = `✓ ${DOC_TYPES[idx].label} ပုံကို ဖျက်သိမ်းပြီးပါပြီ`;
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function autoSaveNameOnly() {
+      const id = document.getElementById('uploadIdInput').value.trim();
+      const name = document.getElementById('uploadNameInput').value.trim();
+      const num = Number(id);
+      if (!id || isNaN(num) || num < START_ID || num > END_ID || !name) return;
+
+      try {
+        await callBackend('saveOrUpdatePhotos', {
+          data: { id: id, name: name, newPhotos: [] }
+        });
+        document.getElementById('autoSaveStatusText').innerText = `✓ အမည် "${name}" ကို အလိုလျောက် SAVE ပြီးပါပြီ`;
+      } catch (e) {}
     }
 
     function onUploadIdTyping() {
@@ -401,9 +427,7 @@
       const id = document.getElementById('uploadIdInput').value.trim();
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        if (showAlertOnError) {
-          alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
-        }
+        if (showAlertOnError) alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
         return;
       }
 
@@ -425,45 +449,22 @@
         statusEl.innerText = res.name ? `✓ အမည်: ${res.name}` : '✓ ဖိုင်အချက်အလက် တွေ့ရှိပါသည်';
 
         resetAllSlotsUI();
-
         const photos = res.photos || [];
-        const folderBox = document.getElementById('folderPhotosBox');
-        const folderGrid = document.getElementById('folderPhotosGrid');
-        const folderCount = document.getElementById('folderPhotosCount');
-
-        folderBox.classList.remove('hidden');
-        folderCount.innerText = `${photos.length} ပုံ`;
-        folderGrid.innerHTML = '';
-
-        if (photos.length === 0) {
-          folderGrid.innerHTML = `<div class="col-span-2 sm:col-span-4 text-xs text-slate-500 text-center py-2">ဤ ID ဖိုင်ထဲတွင် ပုံ မရှိသေးပါ။</div>`;
-          return;
-        }
-
         const unmatched = [];
-        photos.forEach((p, idx) => {
+
+        photos.forEach((p) => {
           const matchedIdx = matchDocTypeIndexByFileName(p.name);
           if (matchedIdx !== -1 && !slotState[matchedIdx].existingFile) {
             slotState[matchedIdx].existingFile = p;
             renderSlot(matchedIdx);
           } else {
-            unmatched.push({ ...p, displayNo: idx + 1 });
+            unmatched.push(p);
           }
-
-          const thumb = document.createElement('div');
-          thumb.className = 'border rounded-lg overflow-hidden bg-white shadow-sm';
-          thumb.innerHTML = `
-            <img src="${p.dataUrl}" onclick="openZoomModal('${id} - ${p.name}', '${p.dataUrl}', '${p.name}')"
-                 class="w-full h-20 object-cover cursor-pointer">
-            <div class="px-1.5 py-1 text-[10px] font-bold text-slate-700 truncate border-t">${p.name}</div>
-          `;
-          folderGrid.appendChild(thumb);
         });
 
-        // အမည်မပါသော ရှိပြီးသားပုံများကို ကျန်ရှိနေသော slot များတွင် ပြသပေးခြင်း
         let uIdx = 0;
         for (let s = 0; s < DOC_TYPES.length && uIdx < unmatched.length; s++) {
-          if (!slotState[s].existingFile && !slotState[s].pendingBase64 && !slotState[s].markedDelete) {
+          if (!slotState[s].existingFile) {
             slotState[s].existingFile = unmatched[uIdx++];
             renderSlot(s);
           }
@@ -471,83 +472,6 @@
       } catch (e) {
         statusEl.innerText = e.message;
         if (showAlertOnError) alert(e.message);
-      }
-    }
-
-    async function saveAllDocChanges() {
-      const id = document.getElementById('uploadIdInput').value.trim();
-      const name = document.getElementById('uploadNameInput').value.trim();
-      const num = Number(id);
-
-      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
-      }
-
-      const newPhotos = [];
-      let replaceFileId = '';
-      let replaceFileName = '';
-      let replaceImageBase64 = '';
-      const deleteFileIds = [];
-
-      for (let i = 0; i < DOC_TYPES.length; i++) {
-        const st = slotState[i];
-        const docKey = DOC_TYPES[i].key;
-
-        if (st.markedDelete && st.existingFile && st.existingFile.fileId) {
-          deleteFileIds.push(st.existingFile.fileId);
-        } else if (st.pendingBase64) {
-          if (st.existingFile && st.existingFile.fileId && !replaceFileId) {
-            replaceFileId = st.existingFile.fileId;
-            replaceFileName = `${id}_${docKey}.jpg`;
-            replaceImageBase64 = st.pendingBase64;
-          } else {
-            newPhotos.push({
-              docKey: docKey,
-              label: DOC_TYPES[i].label,
-              base64: st.pendingBase64
-            });
-          }
-        }
-      }
-
-      const hasAnyAction = !!name || newPhotos.length > 0 || !!replaceImageBase64 || deleteFileIds.length > 0;
-      if (!hasAnyAction) {
-        return alert('ထည့်သွင်းရန် / ပြင်ဆင်ရန် / ဖျက်ရန် အချက်အလက် ရွေးချယ်ပါ။');
-      }
-
-      const btn = document.getElementById('uploadSubmitBtn');
-      btn.disabled = true;
-      btn.innerText = `ID ${id} ဖိုင်ထဲသို့ သိမ်းဆည်းနေပါသည်...`;
-
-      try {
-        for (const delId of deleteFileIds) {
-          await callBackend('deleteFolderPhoto', { id: id, fileId: delId });
-        }
-
-        // Code.gs ရှိ saveOrUpdateFolderPhotos (newPhotos array of base64 strings) နှင့် ကိုက်ညီအောင် ပို့ပေးခြင်း
-        const formattedNewPhotos = newPhotos.map(item => item.base64);
-
-        const res = await callBackend('saveOrUpdatePhotos', {
-          data: {
-            id: id,
-            name: name,
-            newPhotos: formattedNewPhotos,
-            replaceFileId: replaceFileId,
-            replaceFileName: replaceFileName,
-            replaceImageBase64: replaceImageBase64
-          }
-        });
-
-        btn.disabled = false;
-        btn.innerText = 'သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ သိမ်းဆည်းမည်';
-        alert(res.message);
-
-        lastLookedUpId = '';
-        setTimeout(() => lookupIdRecord(false), 1500);
-      } catch (e) {
-        btn.disabled = false;
-        btn.innerText = 'သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ သိမ်းဆည်းမည်';
-        alert(e.message);
       }
     }
 
@@ -579,7 +503,6 @@
     function exitUploadSection() {
       resetAllSlotsUI();
       lastLookedUpId = '';
-      document.getElementById('folderPhotosBox').classList.add('hidden');
       document.getElementById('lookupStatusText').innerText = '';
       document.getElementById('uploadSection').classList.add('hidden');
       document.getElementById('userSection').classList.remove('hidden');
@@ -656,7 +579,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveOrUpdatePhotos', data: payloadObj.data })
         });
-        return { success: true, message: 'ဓာတ်ပုံများကို သက်ဆိုင်ရာ ID ဖိုင်ထဲသို့ သိမ်းဆည်း/ပြင်ဆင်ပြီးပါပြီ။' };
+        return { success: true, message: 'ဓာတ်ပုံများကို အလိုလျောက် သိမ်းဆည်းပြီးပါပြီ။' };
       }
 
       if (action === 'deleteFolderPhoto') {
@@ -702,9 +625,7 @@
               matcher: new faceapi.FaceMatcher(det, 0.42)
             });
           }
-        } catch (e) {
-          // skip
-        }
+        } catch (e) {}
       }
       return matchers;
     }
@@ -712,9 +633,7 @@
     function findMatchingOtherAccount(descriptor) {
       for (const item of otherMatchers) {
         const res = item.matcher.findBestMatch(descriptor);
-        if (res.label !== 'unknown') {
-          return item;
-        }
+        if (res.label !== 'unknown') return item;
       }
       return null;
     }
@@ -736,30 +655,35 @@
         btn.disabled = false;
         btn.innerText = 'မျက်နှာစကန်ဖတ်၍ ဝင်မည်';
 
-        if (!res.success) {
-          return alert(res.message);
-        }
+        if (!res.success) return alert(res.message);
 
+        currentAccountData = res;
         document.getElementById('stepId').classList.add('hidden');
         document.getElementById('stepCamera').classList.remove('hidden');
         document.getElementById('scanUserName').innerText = `${res.name} (ID: ${id})`;
+        document.getElementById('fallbackPhotoCheck').classList.remove('hidden');
 
         otherMatchers = await buildOtherAccountMatchers(res.otherEnrolledFaces);
 
         const video = document.getElementById('videoFeed');
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-        video.srcObject = stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          video.srcObject = stream;
+        } catch (camErr) {
+          document.getElementById('scanInstruction').innerText = '⚠️ ကင်မရာ မတွေ့ပါ — အောက်ပါ ဓာတ်ပုံရွေးချယ်မှုမှ စစ်ဆေးပါ';
+        }
 
         if (!res.isEnrolled) {
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
           document.getElementById('cameraBadge').innerText = 'မျက်နှာကို မှတ်သားခြင်း';
           document.getElementById('captureEnrollBtn').classList.remove('hidden');
-          document.getElementById('scanInstruction').innerText = 'မျက်နှာတည့်တည့်ကြည့်ပြီး ခလုတ်နှိပ်၍ မှတ်သားပါ';
         } else {
           document.getElementById('cameraBadge').className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
           document.getElementById('cameraBadge').innerText = 'မျက်နှာတိုက်ဆိုင်စစ်ဆေးခြင်း';
           document.getElementById('captureEnrollBtn').classList.add('hidden');
-          await runVerificationAndCrossCheck(id, res.currentFaceDataUrl, video);
+          if (stream) {
+            await runVerificationAndCrossCheck(id, res.currentFaceDataUrl, video);
+          }
         }
       } catch (e) {
         btn.disabled = false;
@@ -768,50 +692,73 @@
       }
     }
 
-    async function captureAndRememberFace() {
-      const video = document.getElementById('videoFeed');
-      const instruction = document.getElementById('scanInstruction');
-      const btn = document.getElementById('captureEnrollBtn');
-
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
-        .withFaceLandmarks().withFaceDescriptor();
-
-      if (!det) {
-        return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
-      }
-
-      const otherHit = findMatchingOtherAccount(det.descriptor);
+    async function evaluateDescriptorForCurrentId(descriptor, base64ForEnroll) {
+      const otherHit = findMatchingOtherAccount(descriptor);
       if (otherHit) {
-        alert(`⚠️ သတိပေးချက်! ဤမျက်နှာပိုင်ရှင်သည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ဖြင့် မှတ်သားထားပြီးဖြစ်ပါသည်။ အခြား ID "${activeId}" အကောင့်ဖြင့် ဝင်ရောက်ခွင့် မပြုပါ။`);
+        stopCamera();
+        alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${activeId}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
         resetApp();
         return;
+      }
+
+      if (!currentAccountData || !currentAccountData.isEnrolled) {
+        if (!base64ForEnroll) return;
+        const res = await callBackend('enrollFace', { id: activeId, faceImage: base64ForEnroll });
+        if (!res.success) return alert(res.message);
+        stopCamera();
+        alert(`ID ${activeId} အတွက် မျက်နှာကို မှတ်သားပြီးပါပြီ။`);
+        await fetchAndShowFolderPhotos(activeId);
+        return;
+      }
+
+      const refImg = await faceapi.fetchImage(currentAccountData.currentFaceDataUrl);
+      const refDet = await faceapi.detectSingleFace(refImg, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks().withFaceDescriptor();
+      if (!refDet) {
+        alert('မှတ်သားထားသော မျက်နှာဖိုင်တွင် မျက်နှာရှာမတွေ့ပါ။');
+        resetApp();
+        return;
+      }
+
+      const ownMatcher = new faceapi.FaceMatcher(refDet, 0.42);
+      const ownMatch = ownMatcher.findBestMatch(descriptor);
+      if (ownMatch.label !== 'unknown') {
+        stopCamera();
+        await fetchAndShowFolderPhotos(activeId);
+      } else {
+        alert(`❌ သတိပေးချက်! မျက်နှာတူညီမှု မရှိပါ။ ID "${activeId}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
+        resetApp();
+      }
+    }
+
+    async function verifyUploadedFaceFile(input) {
+      if (!input.files || !input.files[0]) return;
+      const b64 = await compressImage(input.files[0], 800, 0.85);
+      const img = await faceapi.fetchImage(b64);
+      const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks().withFaceDescriptor();
+      if (!det) {
+        input.value = '';
+        return alert('ရွေးချယ်ထားသော ဓာတ်ပုံတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
+      }
+      await evaluateDescriptorForCurrentId(det.descriptor, b64);
+    }
+
+    async function captureAndRememberFace() {
+      const video = document.getElementById('videoFeed');
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks().withFaceDescriptor();
+      if (!det) {
+        return alert('ကင်မရာတွင် မျက်နှာကို ရှင်းလင်းစွာ မတွေ့ပါ။');
       }
 
       const canvas = document.createElement('canvas');
       canvas.width = 480;
       canvas.height = Math.round((video.videoHeight / (video.videoWidth || 640)) * 480);
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       const faceBase64 = canvas.toDataURL('image/jpeg', 0.85);
 
-      btn.disabled = true;
-      btn.innerText = 'မှတ်သားနေပါသည်...';
-      instruction.innerText = 'မျက်နှာကို မှတ်သားသိမ်းဆည်းနေပါသည်...';
-
-      try {
-        const res = await callBackend('enrollFace', { id: activeId, faceImage: faceBase64 });
-        btn.disabled = false;
-        btn.innerText = '📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်';
-        if (!res.success) return alert(res.message);
-
-        stopCamera();
-        alert(`ID ${activeId} အတွက် မျက်နှာကို မှတ်သားပြီးပါပြီ။ သက်ဆိုင်ရာ ဖိုင်တွင်းရှိ ဓာတ်ပုံများကို ပြသပေးပါမည်။`);
-        await fetchAndShowFolderPhotos(activeId);
-      } catch (e) {
-        btn.disabled = false;
-        btn.innerText = '📸 မျက်နှာကို မှတ်သားသိမ်းဆည်းမည်';
-        alert(e.message);
-      }
+      await evaluateDescriptorForCurrentId(det.descriptor, faceBase64);
     }
 
     async function runVerificationAndCrossCheck(id, referenceDataUrl, video) {
@@ -847,7 +794,7 @@
           if (otherHit) {
             clearInterval(scanInterval);
             stopCamera();
-            alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူ၏ ID "${id}" အကောင့်သို့ ဝင်ရောက်ခွင့်မပြုပါ။`);
+            alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${id}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
             resetApp();
             return;
           }
@@ -956,8 +903,11 @@
       stopCamera();
       closeZoomModal();
       activeId = '';
+      currentAccountData = null;
       otherMatchers = [];
       document.getElementById('empIdInput').value = '';
+      document.getElementById('fallbackFaceFile').value = '';
+      document.getElementById('fallbackPhotoCheck').classList.add('hidden');
       document.getElementById('docsGrid').innerHTML = '';
       document.getElementById('stepCamera').classList.add('hidden');
       document.getElementById('stepDocument').classList.add('hidden');
