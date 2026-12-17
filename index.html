@@ -10,15 +10,29 @@
     @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
     body { font-family: 'Padauk', sans-serif; }
     video { transform: scaleX(-1); }
+
+    /* Bottom Marquee Banner Animation */
+    @keyframes marqueeSlide {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeSlide 16s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen flex flex-col justify-between text-slate-800">
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between pb-10 text-slate-800">
 
   <!-- Header -->
   <header class="bg-blue-700 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-30">
     <div>
       <h1 class="text-base sm:text-lg font-bold leading-tight">မျက်နှာစကန် & ဖိုင်တွင်းဓာတ်ပုံစနစ်</h1>
-      <p class="text-[11px] text-blue-200">Face Match • Other-ID Block • Auto-Save Upload</p>
+      <p class="text-[11px] text-blue-200">Face Match • Intrusion Marquee • Auto-Save Upload</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
             class="bg-blue-800 hover:bg-blue-900 px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-400">
@@ -38,12 +52,13 @@
     <div id="userSection" class="w-full max-w-md bg-white rounded-2xl shadow-lg p-5 space-y-4">
 
       <div id="stepId">
-        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ</label>
+        <label class="block text-sm font-bold text-slate-700 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
         <p class="text-[11px] text-slate-500 text-center mb-3">
-          မျက်နှာတိုက်ဆိုင်စစ်ဆေးမည် • အခြားသူအကောင့် ဝင်ရောက်ပါက သတိပေးတားမြစ်မည်
+          နံပါတ် ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်သွားမည် • ခိုးဝင်ရန် ကြိုးစားပါက အောက်တွင် သတိပေးပြသမည်
         </p>
 
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
+               oninput="handleFiveDigitInput(this, false)"
                class="w-full text-center text-2xl font-bold tracking-widest border-2 border-slate-300 rounded-xl p-3 focus:border-blue-600 focus:outline-none">
 
         <button onclick="startLoginFlow()" id="verifyBtn" disabled
@@ -64,7 +79,6 @@
           ကင်မရာထဲသို့ မျက်နှာတည့်တည့်ကြည့်ပါ...
         </p>
 
-        <!-- Fallback photo check if camera is unavailable or blocked -->
         <div id="fallbackPhotoCheck" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <p class="text-xs text-slate-600 font-bold">ကင်မရာ မပွင့်ပါက မျက်နှာဓာတ်ပုံ ရွေးချယ်၍ တိုက်ဆိုင်စစ်ဆေးပါ</p>
           <input type="file" id="fallbackFaceFile" accept="image/*" onchange="verifyUploadedFaceFile(this)"
@@ -110,13 +124,12 @@
         </button>
       </div>
 
-      <!-- ID & Name Lookup -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border rounded-xl p-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">ID နံပါတ် (30160 – 30700)</label>
           <div class="flex gap-1.5">
             <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
-                   oninput="onUploadIdTyping()"
+                   oninput="handleFiveDigitInput(this, true)"
                    class="w-full border-2 border-slate-300 focus:border-blue-600 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-white">
             <button type="button" onclick="lookupIdRecord(true)" id="lookupIdBtn"
                     class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 rounded-xl shrink-0">
@@ -134,7 +147,6 @@
         </div>
       </div>
 
-      <!-- 8 Document Slots (Auto-Save on select) -->
       <div id="docSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </div>
 
@@ -186,15 +198,19 @@
     </div>
   </div>
 
-  <footer class="text-center text-xs text-slate-400 py-3">
-    မိမိမျက်နှာဖြင့် မိမိ ID ဖိုင်ထဲရှိ ဓာတ်ပုံများကိုသာ ကြည့်ရှုနိုင်ပါသည်
-  </footer>
+  <!-- ================= BOTTOM INTRUSION MARQUEE BANNER (ကြော်ငြာထိုးသလို ဖော်ပြခြင်း) ================= -->
+  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-700 text-white text-xs font-bold py-2 px-3 shadow-lg z-40 overflow-hidden border-t border-red-400">
+    <div id="intrusionMarqueeText" class="marquee-track">
+      🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိအကောင့်ဖြင့်သာ ဝင်ရောက်ပါ 🚨
+    </div>
+  </div>
 
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwVAZDht3g35edETMDBbAzczmJ0O1Y_wDnk4RnlYcQiHWERPQfMmomyD0BMV3tfHDrgjQ/exec';
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
+    const INTRUSION_LOG_KEY = 'intrusion_attempts_log_v1';
 
     const DOC_TYPES = [
       { key: 'day90', label: 'ရက် ၉၀' },
@@ -222,6 +238,58 @@
 
     let lookupTimer = null;
     let lastLookedUpId = '';
+
+    // နံပါတ် ၅ လုံးပြည့်လျှင် ကီးဘုတ်အလိုလျောက်ပိတ်ခြင်း (Auto-hide Keyboard)
+    function handleFiveDigitInput(input, isUploadField) {
+      input.value = input.value.replace(/\D/g, '').slice(0, 5);
+      if (input.value.length === 5) {
+        input.blur();
+        if (isUploadField) {
+          clearTimeout(lookupTimer);
+          lookupTimer = setTimeout(() => lookupIdRecord(false), 200);
+        }
+      }
+    }
+
+    // ခိုးဝင်သူများကို အောက်ခြေကြော်ငြာဘားတွင် မှတ်တမ်းတင်၍ ရွေ့လျားဖော်ပြခြင်း
+    function getIntrusionLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(INTRUSION_LOG_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordIntrusionAttempt(attemptedId, detailText) {
+      const logs = getIntrusionLogs();
+      const nowStr = new Date().toLocaleString('en-GB');
+      logs.unshift({
+        time: nowStr,
+        attemptedId: attemptedId || '-',
+        detail: detailText
+      });
+      localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(logs.slice(0, 15)));
+      renderIntrusionMarquee();
+    }
+
+    function renderIntrusionMarquee() {
+      const logs = getIntrusionLogs();
+      const el = document.getElementById('intrusionMarqueeText');
+      if (!el) return;
+
+      if (logs.length === 0) {
+        el.innerText = '🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID နှင့် မျက်နှာဖြင့်သာ ဝင်ရောက်ပါ 🚨';
+        return;
+      }
+
+      const combined = logs
+        .slice(0, 6)
+        .map((item) => `🚨 ခိုးဝင်ရန် ကြိုးစားမှု! Target ID: ${item.attemptedId} — ${item.detail} (${item.time})`)
+        .join('   ★   ');
+      el.innerText = combined;
+    }
+
+    renderIntrusionMarquee();
 
     (function buildDocSlotsUI() {
       const container = document.getElementById('docSlotsContainer');
@@ -325,7 +393,6 @@
       });
     }
 
-    // ပုံရွေးချယ်သည်နှင့် အလိုလျောက် SAVE လုပ်ခြင်း
     async function handleAutoSaveSlotSelect(idx, input) {
       if (!input.files || !input.files[0]) return;
       const id = document.getElementById('uploadIdInput').value.trim();
@@ -402,14 +469,6 @@
         });
         document.getElementById('autoSaveStatusText').innerText = `✓ အမည် "${name}" ကို အလိုလျောက် SAVE ပြီးပါပြီ`;
       } catch (e) {}
-    }
-
-    function onUploadIdTyping() {
-      const id = document.getElementById('uploadIdInput').value.trim();
-      clearTimeout(lookupTimer);
-      if (id.length === 5) {
-        lookupTimer = setTimeout(() => lookupIdRecord(false), 350);
-      }
     }
 
     function matchDocTypeIndexByFileName(fileName) {
@@ -489,6 +548,7 @@
     function verifyUploadPassword() {
       const pass = document.getElementById('adminPassInput').value.trim();
       if (pass !== UPLOAD_PASSWORD) {
+        recordIntrusionAttempt('ADMIN', 'မှားယွင်းသော စကားဝှက်ဖြင့် ပုံထည့်ရန် ကြိုးစားမှု');
         alert('❌ စကားဝှက် မှားယွင်းနေပါသည်။');
         return;
       }
@@ -639,7 +699,9 @@
     }
 
     async function startLoginFlow() {
-      const id = document.getElementById('empIdInput').value.trim();
+      const idInput = document.getElementById('empIdInput');
+      idInput.blur();
+      const id = idInput.value.trim();
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
         return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
@@ -696,6 +758,7 @@
       const otherHit = findMatchingOtherAccount(descriptor);
       if (otherHit) {
         stopCamera();
+        recordIntrusionAttempt(activeId, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ဝင်ရန် ကြိုးစားမှု`);
         alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${activeId}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
         resetApp();
         return;
@@ -726,6 +789,7 @@
         stopCamera();
         await fetchAndShowFolderPhotos(activeId);
       } else {
+        recordIntrusionAttempt(activeId, 'မျက်နှာမကိုက်ညီဘဲ အကောင့်ထဲ ဝင်ရန် ကြိုးစားမှု');
         alert(`❌ သတိပေးချက်! မျက်နှာတူညီမှု မရှိပါ။ ID "${activeId}" အကောင့်သို့ ဝင်ရောက်ခွင့် မပြုပါ။`);
         resetApp();
       }
@@ -794,6 +858,7 @@
           if (otherHit) {
             clearInterval(scanInterval);
             stopCamera();
+            recordIntrusionAttempt(id, `ID ${otherHit.ownerId} (${otherHit.ownerName}) မျက်နှာဖြင့် ဝင်ရန် ကြိုးစားမှု`);
             alert(`⚠️ သတိပေးချက်! ဤမျက်နှာသည် ID "${otherHit.ownerId}" (${otherHit.ownerName}) ၏ မျက်နှာဖြစ်ပါသည်။ အခြားသူအကောင့် "${id}" သို့ ဝင်ရောက်ခွင့် တားမြစ်ပါသည်။`);
             resetApp();
             return;
