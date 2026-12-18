@@ -61,8 +61,8 @@
 
   <header class="bg-slate-900/95 border-b border-cyan-500/30 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-30 backdrop-blur">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ SCI-FI FACE SCAN &amp; VAULT SYSTEM</h1>
-      <p class="text-[11px] text-slate-400">Face-Only Biometric • 3s Auto-Entry • Doc Scan Camera</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ SCI-FI FACE SCAN & VAULT SYSTEM</h1>
+      <p class="text-[11px] text-slate-400">Face Scan + Personal PIN Setup & Login</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
             class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-500/50">
@@ -81,7 +81,7 @@
       <div id="stepId">
         <label class="block text-sm font-bold text-cyan-300 mb-1 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
         <p class="text-[11px] text-slate-400 text-center mb-3">
-          ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်ပြီး ၃ စက္ကန့်အတွင်း မျက်နှာစကန်ဖြင့် အလိုလျောက် ဝင်ရောက်မည်
+          ၅ လုံးပြည့်လျှင် ကီးဘုတ်ပိတ်ပြီး ၃ စက္ကန့်အတွင်း မျက်နှာစကန်ဖြင့် ဝင်ရောက်မည် (သို့) PIN ဖြင့် ဝင်နိုင်သည်
         </p>
 
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
@@ -97,6 +97,11 @@
         <button onclick="startLoginFlow(true)" id="verifyBtn" disabled
                 class="mt-4 w-full bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-95 transition">
           ⚡ မျက်နှာစကန်ဖြင့် ဝင်မည်
+        </button>
+
+        <button type="button" onclick="openPinFlowForId()"
+                class="mt-2.5 w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-bold py-3 rounded-xl text-xs active:scale-95 transition">
+          🔑 PIN ဖြင့် ဝင်ရန် / ပထမဆုံး PIN သတ်မှတ်ရန်
         </button>
       </div>
 
@@ -131,7 +136,7 @@
       <div id="stepDocument" class="hidden space-y-4">
         <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3 flex justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-300 font-bold">✓ BIOMETRIC VERIFIED</span>
+            <span class="text-xs text-emerald-300 font-bold">✓ VERIFIED ACCESS</span>
             <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-white"></h2>
             <p id="docCountText" class="text-xs text-slate-300"></p>
           </div>
@@ -148,7 +153,7 @@
     <div id="uploadSection" class="hidden w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-xl p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-cyan-300">ပုံထည့်သွင်းရန် (စကန်ကင်မရာ &amp; အလိုလျောက် SAVE)</h2>
+          <h2 class="text-base sm:text-lg font-bold text-cyan-300">ပုံထည့်သွင်းရန် (စကန်ကင်မရာ & အလိုလျောက် SAVE)</h2>
           <p id="autoSaveStatusText" class="text-[11px] text-emerald-400 font-bold">
             ✓ စကန်ကင်မရာဖြင့် ရိုက်ယူခြင်း သို့မဟုတ် ပုံရွေးချယ်သည်နှင့် အလိုလျောက် SAVE ပါမည်
           </p>
@@ -186,6 +191,31 @@
 
   </main>
 
+  <!-- ================= FIRST-TIME PIN SETUP & LOGIN MODAL ================= -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
+      <h3 id="pinModalTitle" class="text-base font-bold text-amber-300">🔑 PIN ဖြင့် ဝင်ရန်</h3>
+      <p id="pinModalSub" class="text-xs text-slate-400">မိမိ PIN (၄–၆ လုံး) ရိုက်ထည့်ပါ</p>
+      <p id="pinModalOwner" class="text-xs font-bold text-cyan-300"></p>
+
+      <input type="password" id="pinPrimaryInput" inputmode="numeric" maxlength="6" placeholder="PIN (၄–၆ လုံး)"
+             class="w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
+
+      <input type="password" id="pinConfirmInput" inputmode="numeric" maxlength="6" placeholder="PIN ထပ်မံအတည်ပြုရန်"
+             class="hidden w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
+
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closePinModal()" class="w-1/2 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">
+          မလုပ်တော့ပါ
+        </button>
+        <button type="button" id="pinSubmitBtn" onclick="submitPinAction()" class="w-1/2 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs">
+          အတည်ပြုမည်
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DOCUMENT SCAN CAMERA MODAL ================= -->
   <div id="docScanModal" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col justify-between p-4">
     <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
       <div>
@@ -223,6 +253,7 @@
     </div>
   </div>
 
+  <!-- ================= PASSWORD MODAL (1989) ================= -->
   <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 class="text-base font-bold text-cyan-300">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
@@ -241,6 +272,7 @@
     </div>
   </div>
 
+  <!-- ================= FULLSCREEN ZOOM MODAL ================= -->
   <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
     <div class="flex justify-between items-center p-3 bg-black/70 text-white">
       <span id="zoomTitle" class="text-sm font-bold">ဓာတ်ပုံ</span>
@@ -269,12 +301,12 @@
 
   <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-800 text-white text-xs font-bold py-2 px-3 shadow-2xl z-40 overflow-hidden border-t border-red-400/70">
     <div id="intrusionMarqueeText" class="marquee-track">
-      🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မျက်နှာစကန်ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨
+      🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID / မျက်နှာ / PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨
     </div>
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwVAZDht3g35edETMDBbAzczmJ0O1Y_wDnk4RnlYcQiHWERPQfMmomyD0BMV3tfHDrgjQ/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxLdRS-BxMhUIN6zEloV4UkNWcPTid-uiy9Phkd16xRF6H-uC7AvU8UUBNYP4qyTffr/exec';
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
@@ -300,6 +332,7 @@
     let autoEntryTimer = null;
     let autoEntryCountdownInterval = null;
     let activeId = '';
+    let isFirstTimePinSetup = false;
     let currentAccountData = null;
     let otherMatchers = [];
     let currentZoom = 1;
@@ -375,6 +408,89 @@
       }
     }
 
+    // ပထမဆုံး ဝန်ထမ်းကိုယ်တိုင် PIN သတ်မှတ်ခြင်း / PIN ဖြင့် ဝင်ရောက်ခြင်း
+    async function openPinFlowForId() {
+      clearAutoEntryTimers();
+      const idInput = document.getElementById('empIdInput');
+      idInput.blur();
+      const id = idInput.value.trim();
+      const num = Number(id);
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
+        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+      }
+
+      activeId = id;
+      try {
+        const st = await callBackend('checkPinStatus', { id });
+        if (!st || !st.success) {
+          recordIntrusionAttempt(id, 'PIN ဝင်ရောက်ရန် ကြိုးစားစဉ် ID မတွေ့ရှိပါ');
+          return alert((st && st.message) || 'ID စာရင်းမတွေ့ပါ။');
+        }
+
+        isFirstTimePinSetup = !st.hasPin;
+        document.getElementById('pinPrimaryInput').value = '';
+        document.getElementById('pinConfirmInput').value = '';
+        document.getElementById('pinModalOwner').innerText = `${st.name || 'ဝန်ထမ်း'} (ID: ${id})`;
+
+        if (isFirstTimePinSetup) {
+          document.getElementById('pinModalTitle').innerText = '🆕 ပထမဆုံး PIN ကိုယ်တိုင်သတ်မှတ်ရန်';
+          document.getElementById('pinModalSub').innerText = 'နောက်ပိုင်းဝင်ရန် မိမိသိသော PIN (၄–၆ လုံး) ရိုက်ထည့်ပါ';
+          document.getElementById('pinConfirmInput').classList.remove('hidden');
+          document.getElementById('pinSubmitBtn').innerText = 'PIN သိမ်းဆည်းမည်';
+        } else {
+          document.getElementById('pinModalTitle').innerText = '🔑 PIN ရိုက်ထည့်၍ ဝင်ရန်';
+          document.getElementById('pinModalSub').innerText = 'မှတ်သားထားသော PIN (၄–၆ လုံး) ရိုက်ထည့်ပါ';
+          document.getElementById('pinConfirmInput').classList.add('hidden');
+          document.getElementById('pinSubmitBtn').innerText = 'အတည်ပြုမည်';
+        }
+
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinPrimaryInput').focus(), 100);
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+      document.getElementById('pinPrimaryInput').value = '';
+      document.getElementById('pinConfirmInput').value = '';
+    }
+
+    async function submitPinAction() {
+      const pin = document.getElementById('pinPrimaryInput').value.trim();
+      const confirmPin = document.getElementById('pinConfirmInput').value.trim();
+
+      if (!/^\d{4,6}$/.test(pin)) {
+        return alert('PIN ကို ဂဏန်း ၄ လုံး မှ ၆ လုံးအတွင်း ရိုက်ထည့်ပါ။');
+      }
+
+      if (isFirstTimePinSetup && pin !== confirmPin) {
+        return alert('PIN နှစ်ကြိမ် ရိုက်ထည့်ခြင်း မတူညီပါ။ ထပ်မံစစ်ဆေးပါ။');
+      }
+
+      try {
+        const res = await callBackend('verifyOrSetPin', {
+          id: activeId,
+          pin: pin,
+          isSetup: isFirstTimePinSetup ? 'true' : 'false'
+        });
+
+        if (!res || !res.success) {
+          recordIntrusionAttempt(activeId, 'PIN မှားယွင်းစွာ ရိုက်ထည့်၍ ဝင်ရန် ကြိုးစားမှု');
+          return alert((res && res.message) || 'PIN မှားယွင်းနေပါသည်။');
+        }
+
+        closePinModal();
+        if (isFirstTimePinSetup) {
+          alert('✓ PIN ကို ကိုယ်တိုင်သတ်မှတ်ပြီး မှတ်သားပြီးပါပြီ။');
+        }
+        await fetchAndShowFolderPhotos(activeId);
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
     function getIntrusionLogs() {
       try {
         const parsed = JSON.parse(localStorage.getItem(INTRUSION_LOG_KEY) || '[]');
@@ -412,7 +528,7 @@
       if (!el) return;
 
       if (logs.length === 0) {
-        el.innerText = '🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မျက်နှာစကန်ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨';
+        el.innerText = '🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID / မျက်နှာ / PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨';
         return;
       }
 
@@ -851,6 +967,10 @@
         return new Promise((resolve) => {
           if (action === 'checkAccount') {
             google.script.run.withSuccessHandler(resolve).checkAccountAndFaces(payloadObj.id);
+          } else if (action === 'checkPinStatus') {
+            google.script.run.withSuccessHandler(resolve).checkPinStatusById(payloadObj.id);
+          } else if (action === 'verifyOrSetPin') {
+            google.script.run.withSuccessHandler(resolve).setOrVerifyEmployeePin(payloadObj.id, payloadObj.pin, payloadObj.isSetup === 'true');
           } else if (action === 'enrollFace') {
             google.script.run.withSuccessHandler(resolve).enrollFaceForId(payloadObj.id, payloadObj.faceImage);
           } else if (action === 'getFolderPhotos') {
@@ -865,8 +985,8 @@
         });
       }
 
-      if (action === 'checkAccount' || action === 'getFolderPhotos' || action === 'getIdFolderPhotos') {
-        return await jsonpRequest({ action, id: payloadObj.id || '' });
+      if (['checkAccount', 'checkPinStatus', 'verifyOrSetPin', 'getFolderPhotos', 'getIdFolderPhotos'].includes(action)) {
+        return await jsonpRequest({ action, ...payloadObj });
       }
 
       if (action === 'enrollFace') {
@@ -914,7 +1034,7 @@
         statusEl.className = 'bg-emerald-950/90 text-emerald-300 border-b border-emerald-500/30 text-xs text-center py-1.5 font-bold';
         statusEl.innerText = permState === 'granted'
           ? '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (CAMERA READY)'
-          : '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (MOBILE OPTIMIZED)';
+          : '✓ မျက်နှာစကန်စနစ် အသင့်ဖြစ်ပါပြီ (FACE + PIN READY)';
         document.getElementById('verifyBtn').disabled = false;
       } catch (err) {
         document.getElementById('aiStatus').innerText = '❌ AI Model ဖွင့်မရပါ၊ အင်တာနက်လိုင်း စစ်ဆေးပါ';
@@ -994,7 +1114,7 @@
         } catch (camErr) {
           stopCamera();
           recordIntrusionAttempt(id, 'ကင်မရာခွင့်ပြုချက်မရှိဘဲ ဝင်ရန် ကြိုးစားမှု');
-          alert('❌ ကင်မရာကို ဖွင့်၍ ခွင့်ပြုချက်ပေးပါ။ Browser လိပ်စာဘားဘေးရှိ Camera icon မှ Allow ပြောင်းပါ (သို့) ဖုန်း Settings > Browser > Camera တွင် Allow ရွေးပါ။');
+          alert('❌ ကင်မရာကို ဖွင့်၍ ခွင့်ပြုချက်ပေးပါ (သို့မဟုတ်) "PIN ဖြင့် ဝင်ရန်" ခလုတ်ကို အသုံးပြုပါ။');
           resetApp();
           return;
         }
@@ -1218,9 +1338,11 @@
     function resetApp() {
       clearAutoEntryTimers();
       stopCamera();
+      closePinModal();
       closeDocScanModal();
       closeZoomModal();
       activeId = '';
+      isFirstTimePinSetup = false;
       currentAccountData = null;
       otherMatchers = [];
       document.getElementById('empIdInput').value = '';
