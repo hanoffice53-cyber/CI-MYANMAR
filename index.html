@@ -191,7 +191,6 @@
 
   </main>
 
-  <!-- ================= FIRST-TIME PIN SETUP & LOGIN MODAL ================= -->
   <div id="pinModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 id="pinModalTitle" class="text-base font-bold text-amber-300">🔑 PIN ဖြင့် ဝင်ရန်</h3>
@@ -215,7 +214,6 @@
     </div>
   </div>
 
-  <!-- ================= DOCUMENT SCAN CAMERA MODAL ================= -->
   <div id="docScanModal" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col justify-between p-4">
     <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
       <div>
@@ -253,7 +251,6 @@
     </div>
   </div>
 
-  <!-- ================= PASSWORD MODAL (1989) ================= -->
   <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 class="text-base font-bold text-cyan-300">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
@@ -272,7 +269,6 @@
     </div>
   </div>
 
-  <!-- ================= FULLSCREEN ZOOM MODAL ================= -->
   <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
     <div class="flex justify-between items-center p-3 bg-black/70 text-white">
       <span id="zoomTitle" class="text-sm font-bold">ဓာတ်ပုံ</span>
@@ -306,7 +302,7 @@
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwPiS5PTB6S4x5gbsdd_gV-WP-IR_1wEwWI2PY-vJlX7B_jm3pO8OSV1Pmb-8oxE9uvjA/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRt_el0fiAHSbZmCeR7RcGfMAh-dVX8e_YTjFP6zYlRN7ORFtlJ6SkPvGCAaPwE-ipRA/exec';
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
@@ -408,7 +404,6 @@
       }
     }
 
-    // ပထမဆုံး ဝန်ထမ်းကိုယ်တိုင် PIN သတ်မှတ်ခြင်း / PIN ဖြင့် ဝင်ရောက်ခြင်း
     async function openPinFlowForId() {
       clearAutoEntryTimers();
       const idInput = document.getElementById('empIdInput');
@@ -500,6 +495,16 @@
       }
     }
 
+    async function syncIntrusionLogsFromSheet() {
+      try {
+        const res = await callBackend('getIntrusionLogs', { limit: 10 });
+        if (res && res.success && Array.isArray(res.logs)) {
+          localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(res.logs.slice(0, 12)));
+          renderIntrusionMarquee();
+        }
+      } catch (e) {}
+    }
+
     function recordIntrusionAttempt(attemptedId, detailText) {
       const cleanId = String(attemptedId || 'UNKNOWN').trim();
       const cleanDetail = String(detailText || 'ခိုးဝင်ရန် ကြိုးစားမှု').trim();
@@ -520,6 +525,12 @@
 
       localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(logs.slice(0, 12)));
       renderIntrusionMarquee();
+
+      callBackend('logIntrusion', {
+        id: cleanId,
+        detail: cleanDetail,
+        source: 'GITHUB_PAGES_UI'
+      }).catch(() => {});
     }
 
     function renderIntrusionMarquee() {
@@ -540,6 +551,7 @@
     }
 
     renderIntrusionMarquee();
+    syncIntrusionLogsFromSheet();
 
     (function buildDocSlotsUI() {
       const container = document.getElementById('docSlotsContainer');
@@ -981,12 +993,31 @@
             google.script.run.withSuccessHandler(resolve).saveOrUpdateFolderPhotos(payloadObj.data);
           } else if (action === 'deleteFolderPhoto') {
             google.script.run.withSuccessHandler(resolve).deleteFolderPhotoById(payloadObj.id, payloadObj.fileId);
+          } else if (action === 'getIntrusionLogs') {
+            google.script.run.withSuccessHandler(resolve).getRecentIntrusionLogs(payloadObj.limit || 10);
+          } else if (action === 'logIntrusion') {
+            google.script.run.withSuccessHandler(resolve).logIntrusionAttemptToSheet(payloadObj.id, payloadObj.detail, payloadObj.source);
           }
         });
       }
 
-      if (['checkAccount', 'checkPinStatus', 'verifyOrSetPin', 'getFolderPhotos', 'getIdFolderPhotos'].includes(action)) {
+      if (['checkAccount', 'checkPinStatus', 'verifyOrSetPin', 'getFolderPhotos', 'getIdFolderPhotos', 'getIntrusionLogs'].includes(action)) {
         return await jsonpRequest({ action, ...payloadObj });
+      }
+
+      if (action === 'logIntrusion') {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'logIntrusion',
+            id: payloadObj.id,
+            detail: payloadObj.detail,
+            source: payloadObj.source || 'WEB_APP'
+          })
+        });
+        return { success: true };
       }
 
       if (action === 'enrollFace') {
