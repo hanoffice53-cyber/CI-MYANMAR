@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>PIN ဝင်ရောက်မှုနှင့် စာရွက်စာတမ်း ကိုယ်တိုင်ထည့်သွင်းစနစ်</title>
+  <title>Auto Door Vault • PIN & Self-Upload</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
@@ -15,7 +15,7 @@
     }
     .marquee-track {
       display: inline-block;
-      white-nowrap: nowrap;
+      white-space: nowrap;
       animation: marqueeSlide 18s linear infinite;
     }
     .marquee-track:hover { animation-play-state: paused; }
@@ -29,14 +29,58 @@
       animation: switchUnlock 0.55s ease-out forwards;
       border-color: rgba(52, 211, 153, 0.9) !important;
     }
+
+    /* Sci-Fi Double Door Overlay */
+    #doorOverlay {
+      perspective: 1200px;
+    }
+    .door-panel {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: hidden;
+    }
+    .door-open-left {
+      transform: translateX(-102%) rotateY(-18deg);
+    }
+    .door-open-right {
+      transform: translateX(102%) rotateY(18deg);
+    }
+
+    /* Pop-out Vault Cards */
+    @keyframes vaultPopOut {
+      0% {
+        opacity: 0;
+        transform: scale(0.72) translateY(36px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-6px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .vault-pop-out {
+      animation: vaultPopOut 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
   </style>
 </head>
-<body class="bg-slate-950 min-h-screen flex flex-col justify-between pb-12 text-slate-100">
+<body class="bg-slate-950 min-h-screen flex flex-col justify-between pb-12 text-slate-100 overflow-x-hidden">
+
+  <!-- Double Door Transition Overlay -->
+  <div id="doorOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex">
+    <div id="doorLeft" class="door-panel w-1/2 h-full bg-gradient-to-br from-slate-900 via-red-950 to-slate-950 border-r-2 border-cyan-400/70 flex items-center justify-end pr-4 shadow-2xl">
+      <span class="text-xs font-bold tracking-widest text-cyan-300/80 uppercase">VAULT L</span>
+    </div>
+    <div id="doorRight" class="door-panel w-1/2 h-full bg-gradient-to-bl from-slate-900 via-red-950 to-slate-950 border-l-2 border-cyan-400/70 flex items-center justify-start pl-4 shadow-2xl">
+      <span class="text-xs font-bold tracking-widest text-cyan-300/80 uppercase">VAULT R</span>
+    </div>
+  </div>
 
   <header class="bg-slate-900/95 border-b border-cyan-500/30 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-30 backdrop-blur">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ SCI-FI PIN VAULT &amp; SELF-UPLOAD</h1>
-      <p class="text-[11px] text-slate-400">Switch Unlock • 1x PIN Login / 2x PIN Setup • Self Doc Upload</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ AUTO DOOR VAULT & SELF-UPLOAD</h1>
+      <p class="text-[11px] text-slate-400">Zero-Button Auto Login • Door Open Pop-Out • Self Doc Capture</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
             class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-500/50">
@@ -45,18 +89,19 @@
   </header>
 
   <div id="systemStatus" class="bg-emerald-950/90 text-emerald-300 border-b border-emerald-500/30 text-xs text-center py-2 px-3 font-bold">
-    ✓ PIN ဝင်ရောက်စနစ် အသင့်ဖြစ်ပါပြီ (ID ၅ လုံးရိုက်လျှင် စက်ခလုတ်ပွင့်ပြီး PIN တောင်းမည်)
+    ✓ ID ၅ လုံး ရိုက်ထည့်ပြီး PIN မှန်ကန်သည်နှင့် ခလုတ်မနှိပ်ဘဲ တံခါးပွင့်၍ အလိုလျောက်ဝင်ရောက်ပါမည်
   </div>
 
   <main class="flex-grow flex items-center justify-center p-3 sm:p-4">
 
     <div id="userSection" class="w-full max-w-2xl bg-slate-900/90 border border-cyan-500/30 rounded-2xl shadow-2xl p-5 space-y-4">
 
+      <!-- Step 1: ID Entry (Auto Trigger) -->
       <div id="stepId" class="max-w-md mx-auto space-y-3">
         <div id="switchStatusBox" class="bg-slate-950 border border-cyan-500/40 rounded-xl p-3 flex items-center justify-between transition">
           <div class="text-left">
             <p class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Power Switch</p>
-            <p id="switchStateText" class="text-xs font-bold text-slate-300">LOCKED • ID ရိုက်ထည့်ပါ</p>
+            <p id="switchStateText" class="text-xs font-bold text-slate-300">LOCKED • ID ၅ လုံး ရိုက်ထည့်ပါ</p>
           </div>
           <div id="switchLed" class="w-9 h-5 rounded-full bg-slate-700 p-0.5 flex items-center transition-all">
             <div id="switchKnob" class="w-4 h-4 rounded-full bg-slate-300 transition-transform"></div>
@@ -65,24 +110,21 @@
 
         <label class="block text-sm font-bold text-cyan-300 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
         <p class="text-[11px] text-slate-400 text-center">
-          PIN ရှိလျှင် ၁ ကြိမ်ဖြည့်၍ ဝင်ရောက်ပါ • မရှိလျှင် ၂ ကြိမ်ဖြည့်၍ သတ်မှတ်ပါ
+          ၅ လုံးပြည့်သည်နှင့် အလိုလျောက် PIN စစ်ဆေးမည် • PIN ရှိလျှင် ၁ ကြိမ် / မရှိလျှင် ၂ ကြိမ်
         </p>
 
-        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
+        <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="30276"
                oninput="handleIdInput(this, false)"
-               onkeydown="if(event.key==='Enter') openPinFlowForId()"
                class="w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-cyan-300 border-2 border-cyan-500/40 rounded-xl p-3 focus:border-cyan-400 focus:outline-none">
 
-        <button type="button" onclick="openPinFlowForId()" id="pinLoginBtn"
-                class="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-95 transition">
-          🔑 စက်ခလုတ်ဖွင့်၍ PIN ဖြင့် ဝင်ရန်
-        </button>
+        <p id="autoStatusHint" class="text-xs text-center text-cyan-300/90 min-h-[1.25rem]"></p>
       </div>
 
+      <!-- Step 2: Pop-Out Vault Documents -->
       <div id="stepDocument" class="hidden space-y-4">
-        <div class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2">
+        <div id="vaultBanner" class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2">
           <div>
-            <span class="text-xs text-emerald-300 font-bold">✓ PIN VERIFIED</span>
+            <span class="text-xs text-emerald-300 font-bold">✓ DOOR OPENED • AUTO VERIFIED</span>
             <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-white"></h2>
             <p id="ownerSaveStatus" class="text-xs text-cyan-300">
               မိမိစာရွက်စာတမ်းများကို ဓာတ်ပုံရိုက်၍ သို့မဟုတ် ရွေးချယ်၍ ထည့်သွင်းနိုင်ပါသည်
@@ -98,6 +140,7 @@
 
     </div>
 
+    <!-- Admin Section -->
     <div id="uploadSection" class="hidden w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-xl p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
         <div>
@@ -115,7 +158,7 @@
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">ID နံပါတ် (30160 – 30700)</label>
           <div class="flex gap-1.5">
-            <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="ဥပမာ - 30276"
+            <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="30276"
                    oninput="handleIdInput(this, true)"
                    class="w-full border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-slate-900 text-cyan-300">
             <button type="button" onclick="lookupIdRecord(true)" id="lookupIdBtn"
@@ -139,31 +182,30 @@
 
   </main>
 
-  <div id="pinModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+  <!-- PIN Auto Modal -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-amber-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 id="pinModalTitle" class="text-base font-bold text-amber-300">🔑 PIN ဖြင့် ဝင်ရန်</h3>
       <p id="pinModalSub" class="text-xs text-slate-400">မိမိ PIN (၄–၆ လုံး) ရိုက်ထည့်ပါ</p>
       <p id="pinModalOwner" class="text-xs font-bold text-cyan-300"></p>
 
-      <input type="password" id="pinPrimaryInput" inputmode="numeric" maxlength="6" placeholder="PIN (၄–၆ လုံး)"
-             onkeydown="if(event.key==='Enter' && document.getElementById('pinConfirmInput').classList.contains('hidden')) submitPinAction()"
-             class="w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
+      <input type="password" id="pinPrimaryInput" inputmode="numeric" maxlength="6" placeholder="••••"
+             oninput="handleAutoPinInput()"
+             class="w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
 
-      <input type="password" id="pinConfirmInput" inputmode="numeric" maxlength="6" placeholder="PIN ၂ ကြိမ်မြောက် ထပ်မံအတည်ပြုရန်"
-             onkeydown="if(event.key==='Enter') submitPinAction()"
-             class="hidden w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
+      <input type="password" id="pinConfirmInput" inputmode="numeric" maxlength="6" placeholder="အတည်ပြု ••••"
+             oninput="handleAutoPinInput()"
+             class="hidden w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
 
-      <div class="flex gap-2 pt-1">
-        <button type="button" onclick="closePinModal()" class="w-1/2 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">
-          မလုပ်တော့ပါ
-        </button>
-        <button type="button" id="pinSubmitBtn" onclick="submitPinAction()" class="w-1/2 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs">
-          အတည်ပြုမည်
-        </button>
-      </div>
+      <p id="pinModalStatus" class="text-xs text-amber-300 min-h-[1.25rem]"></p>
+
+      <button type="button" onclick="closePinModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs">
+        မလုပ်တော့ပါ
+      </button>
     </div>
   </div>
 
+  <!-- Admin Password Modal -->
   <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
       <h3 class="text-base font-bold text-cyan-300">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
@@ -182,6 +224,7 @@
     </div>
   </div>
 
+  <!-- Zoom Modal -->
   <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
     <div class="flex justify-between items-center p-3 bg-black/70 text-white">
       <span id="zoomTitle" class="text-sm font-bold">ဓာတ်ပုံ</span>
@@ -205,6 +248,7 @@
     </div>
   </div>
 
+  <!-- Intrusion Marquee Bar -->
   <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-800 text-white text-xs font-bold py-2 px-3 shadow-2xl z-40 overflow-hidden border-t border-red-400/70">
     <div id="intrusionMarqueeText" class="marquee-track">
       🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID နှင့် PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨
@@ -212,7 +256,7 @@
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw4qTKKeTdWReVBrwqnv2QbvgOaykYODCx17N1xApIqrLEGXL4ACqIN9huZ5hdwBb-DFQ/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwVAZDht3g35edETMDBbAzczmJ0O1Y_wDnk4RnlYcQiHWERPQfMmomyD0BMV3tfHDrgjQ/exec';
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
@@ -232,8 +276,10 @@
     let activeId = '';
     let activeOwnerName = '';
     let isFirstTimePinSetup = false;
+    let isVerifyingPin = false;
     let currentZoom = 1;
     let autoPinTimer = null;
+    let autoSubmitPinTimer = null;
     let lookupTimer = null;
     let lastLookedUpId = '';
 
@@ -265,7 +311,35 @@
       led.className = 'w-9 h-5 rounded-full bg-slate-700 p-0.5 flex items-center transition-all';
       knob.className = 'w-4 h-4 rounded-full bg-slate-300 transition-transform';
       txt.className = 'text-xs font-bold text-slate-300';
-      txt.innerText = 'LOCKED • ID ရိုက်ထည့်ပါ';
+      txt.innerText = 'LOCKED • ID ၅ လုံး ရိုက်ထည့်ပါ';
+    }
+
+    function playDoorOpenAndPopOut(containerId) {
+      const overlay = document.getElementById('doorOverlay');
+      const left = document.getElementById('doorLeft');
+      const right = document.getElementById('doorRight');
+      overlay.classList.remove('hidden');
+      left.classList.remove('door-open-left');
+      right.classList.remove('door-open-right');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          left.classList.add('door-open-left');
+          right.classList.add('door-open-right');
+        });
+      });
+
+      const cards = document.querySelectorAll(`#${containerId} > div`);
+      cards.forEach((card, idx) => {
+        card.classList.remove('vault-pop-out');
+        void card.offsetWidth;
+        card.style.animationDelay = `${idx * 55}ms`;
+        card.classList.add('vault-pop-out');
+      });
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 950);
     }
 
     function buildSlotsGrid(containerId, prefix, mode) {
@@ -468,20 +542,21 @@
           return;
         }
         triggerSwitchUnlockUI('UNLOCKED • PIN စစ်ဆေးနေသည်');
-        autoPinTimer = setTimeout(() => openPinFlowForId(), 350);
+        document.getElementById('autoStatusHint').innerText = '⚡ အလိုလျောက် PIN စနစ်သို့ ဝင်ရောက်နေပါသည်...';
+        autoPinTimer = setTimeout(() => openPinFlowForId(), 250);
       } else if (!isUploadField) {
         resetSwitchLockUI();
+        document.getElementById('autoStatusHint').innerText = '';
       }
     }
 
     async function openPinFlowForId() {
       if (autoPinTimer) clearTimeout(autoPinTimer);
-      const idInput = document.getElementById('empIdInput');
-      idInput.blur();
-      const id = idInput.value.trim();
+      const id = document.getElementById('empIdInput').value.trim();
       const num = Number(id);
       if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
+        document.getElementById('autoStatusHint').innerText = `ID ${START_ID} – ${END_ID} အတွင်း ရိုက်ထည့်ပါ`;
+        return;
       }
 
       activeId = id;
@@ -492,57 +567,87 @@
         if (!st || !st.success) {
           const msg = String((st && st.message) || '');
           if (msg.toLowerCase().indexOf('invalid action') !== -1) {
-            // Backend hasn't updated checkPinStatus yet -> allow 2-step PIN setup/verify modal
             activeOwnerName = `ဝန်ထမ်း (${id})`;
             isFirstTimePinSetup = true;
             showPinModalUI(id, true);
             return;
           }
           recordIntrusionAttempt(id, 'PIN ဝင်ရောက်ရန် ကြိုးစားစဉ် ID မတွေ့ရှိပါ');
-          return alert(msg || 'ID စာရင်းမတွေ့ပါ။');
+          document.getElementById('autoStatusHint').innerText = msg || 'ID စာရင်းမတွေ့ပါ';
+          return;
         }
 
         activeOwnerName = st.name || `ဝန်ထမ်း (${id})`;
         isFirstTimePinSetup = !st.hasPin;
         showPinModalUI(id, isFirstTimePinSetup);
       } catch (e) {
-        alert(e.message);
+        document.getElementById('autoStatusHint').innerText = e.message;
       }
     }
 
     function showPinModalUI(id, needsSetup) {
+      isVerifyingPin = false;
       document.getElementById('pinPrimaryInput').value = '';
       document.getElementById('pinConfirmInput').value = '';
       document.getElementById('pinModalOwner').innerText = `${activeOwnerName} (ID: ${id})`;
+      document.getElementById('pinModalStatus').innerText = '';
 
       if (needsSetup) {
         document.getElementById('pinModalTitle').innerText = '🆕 PIN မရှိသေးပါ • ၂ ကြိမ်သတ်မှတ်ပါ';
-        document.getElementById('pinModalSub').innerText = '၁) PIN ရိုက်ထည့်ပါ  ၂) PIN ထပ်မံအတည်ပြုပါ';
+        document.getElementById('pinModalSub').innerText = '၁) PIN (၄–၆ လုံး)  ၂) ထပ်မံအတည်ပြု PIN ပြီးလျှင် အလိုလျောက်ဝင်မည်';
         document.getElementById('pinConfirmInput').classList.remove('hidden');
-        document.getElementById('pinSubmitBtn').innerText = 'PIN သိမ်းပြီး ဝင်မည်';
       } else {
-        document.getElementById('pinModalTitle').innerText = '🔑 PIN ရှိပြီးသား • ရိုက်ထည့်၍ ဝင်ရန်';
-        document.getElementById('pinModalSub').innerText = 'မှတ်သားထားသော PIN (၄–၆ လုံး) ကို ၁ ကြိမ်ရိုက်ထည့်ပါ';
+        document.getElementById('pinModalTitle').innerText = '🔑 PIN ရှိပြီးသား • အလိုလျောက်ဝင်ရန်';
+        document.getElementById('pinModalSub').innerText = 'PIN (၄–၆ လုံး) ရိုက်ထည့်ပြီးသည်နှင့် အလိုလျောက် စစ်ဆေးဝင်ရောက်မည်';
         document.getElementById('pinConfirmInput').classList.add('hidden');
-        document.getElementById('pinSubmitBtn').innerText = 'အတည်ပြု ဝင်မည်';
       }
 
       document.getElementById('pinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pinPrimaryInput').focus(), 100);
+      setTimeout(() => document.getElementById('pinPrimaryInput').focus(), 80);
     }
 
     function closePinModal() {
+      if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
       document.getElementById('pinModal').classList.add('hidden');
       document.getElementById('pinPrimaryInput').value = '';
       document.getElementById('pinConfirmInput').value = '';
+      document.getElementById('pinModalStatus').innerText = '';
     }
 
-    async function submitPinAction() {
-      const pin = document.getElementById('pinPrimaryInput').value.trim();
-      const confirmPin = document.getElementById('pinConfirmInput').value.trim();
+    function handleAutoPinInput() {
+      if (isVerifyingPin) return;
+      if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
 
-      if (!/^\d{4,6}$/.test(pin)) return alert('PIN ကို ဂဏန်း ၄ လုံး မှ ၆ လုံးအတွင်း ရိုက်ထည့်ပါ။');
-      if (isFirstTimePinSetup && pin !== confirmPin) return alert('PIN ၂ ကြိမ် ရိုက်ထည့်ခြင်း မတူညီပါ။');
+      const p1El = document.getElementById('pinPrimaryInput');
+      const p2El = document.getElementById('pinConfirmInput');
+      p1El.value = p1El.value.replace(/\D/g, '').slice(0, 6);
+      p2El.value = p2El.value.replace(/\D/g, '').slice(0, 6);
+
+      const p1 = p1El.value;
+      const p2 = p2El.value;
+      const statusEl = document.getElementById('pinModalStatus');
+
+      if (!isFirstTimePinSetup) {
+        if (p1.length >= 4) {
+          statusEl.innerText = '⚡ PIN စစ်ဆေးနေပါသည်...';
+          autoSubmitPinTimer = setTimeout(() => submitPinAuto(p1), 350);
+        }
+      } else {
+        if (p1.length >= 4 && p2.length >= 4) {
+          if (p1 !== p2) {
+            statusEl.innerText = '❌ PIN ၂ ကြိမ် မတူညီသေးပါ';
+            return;
+          }
+          statusEl.innerText = '⚡ PIN သိမ်းဆည်းပြီး ဝင်ရောက်နေပါသည်...';
+          autoSubmitPinTimer = setTimeout(() => submitPinAuto(p1), 350);
+        }
+      }
+    }
+
+    async function submitPinAuto(pin) {
+      if (isVerifyingPin) return;
+      isVerifyingPin = true;
+      const statusEl = document.getElementById('pinModalStatus');
 
       try {
         const res = await callBackend('verifyOrSetPin', {
@@ -552,15 +657,22 @@
         });
 
         if (!res || !res.success) {
+          isVerifyingPin = false;
           recordIntrusionAttempt(activeId, 'PIN မှားယွင်းစွာ ရိုက်ထည့်၍ ဝင်ရန် ကြိုးစားမှု');
-          return alert((res && res.message) || 'PIN မှားယွင်းနေပါသည်။');
+          statusEl.innerText = (res && res.message) || '❌ PIN မှားယွင်းနေပါသည်';
+          document.getElementById('pinPrimaryInput').value = '';
+          document.getElementById('pinConfirmInput').value = '';
+          document.getElementById('pinPrimaryInput').focus();
+          return;
         }
 
         closePinModal();
-        if (isFirstTimePinSetup) alert('✓ PIN ကို ၂ ကြိမ်အတည်ပြုပြီး သိမ်းဆည်းပြီးပါပြီ။');
         await openOwnerVault(activeId);
       } catch (e) {
-        alert(e.message);
+        isVerifyingPin = false;
+        statusEl.innerText = e.message;
+      } finally {
+        isVerifyingPin = false;
       }
     }
 
@@ -576,6 +688,7 @@
       document.getElementById('docOwnerName').innerText = `${activeOwnerName} (ID: ${id})`;
       document.getElementById('ownerSaveStatus').innerText = `ဖိုင်အတွင်းရှိ ဓာတ်ပုံ (${(res.photos || []).length}) ပုံ • ကိုယ်တိုင် ရိုက်/ထည့်နိုင်ပါသည်`;
       populateSlotsFromPhotos('owner', res.photos || []);
+      playDoorOpenAndPopOut('ownerDocSlotsContainer');
     }
 
     async function lookupIdRecord(showAlertOnError) {
@@ -679,7 +792,7 @@
       logs.unshift({ ts: Date.now(), time: nowStr, attemptedId: cleanId, detail: cleanDetail });
       localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(logs.slice(0, 12)));
       renderIntrusionMarquee();
-      callBackend('logIntrusion', { id: cleanId, detail: cleanDetail, source: 'GITHUB_PAGES_SWITCH_PIN' }).catch(() => {});
+      callBackend('logIntrusion', { id: cleanId, detail: cleanDetail, source: 'GITHUB_PAGES_AUTO_DOOR' }).catch(() => {});
     }
 
     function renderIntrusionMarquee() {
@@ -747,14 +860,17 @@
 
     function resetApp() {
       if (autoPinTimer) clearTimeout(autoPinTimer);
+      if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
       closePinModal();
       closeZoomModal();
       resetSwitchLockUI();
       activeId = '';
       activeOwnerName = '';
       isFirstTimePinSetup = false;
+      isVerifyingPin = false;
       resetSlotsState('owner');
       document.getElementById('empIdInput').value = '';
+      document.getElementById('autoStatusHint').innerText = '';
       document.getElementById('stepDocument').classList.add('hidden');
       document.getElementById('stepId').classList.remove('hidden');
     }
