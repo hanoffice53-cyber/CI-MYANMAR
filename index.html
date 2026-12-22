@@ -3,11 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>Auto Door Vault • PIN & Self-Upload</title>
+  <title>Glassmorphism Auto Vault • Col F Photo & 3s Enter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
-    body { font-family: 'Padauk', sans-serif; }
+    body {
+      font-family: 'Padauk', sans-serif;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.34), transparent 36%),
+        radial-gradient(circle at 18% 85%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 65% 60%, rgba(2, 132, 199, 0.22), transparent 45%),
+        #030711;
+      position: relative;
+    }
+
+    /* Ambient curved glass ribbons */
+    .ambient-waves {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .wave-ribbon {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(2px);
+      opacity: 0.72;
+    }
+    .wave-1 {
+      width: 560px;
+      height: 560px;
+      top: -190px;
+      right: -150px;
+      border: 26px solid rgba(56, 189, 248, 0.24);
+      box-shadow: 0 0 70px rgba(14, 165, 233, 0.35), inset 0 0 40px rgba(186, 230, 253, 0.2);
+      transform: rotate(-18deg);
+    }
+    .wave-2 {
+      width: 680px;
+      height: 260px;
+      bottom: -95px;
+      left: -170px;
+      border: 18px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 0 65px rgba(56, 189, 248, 0.3);
+      transform: rotate(-28deg);
+    }
+    .wave-3 {
+      width: 520px;
+      height: 210px;
+      top: 44%;
+      right: -190px;
+      border: 14px solid rgba(2, 132, 199, 0.28);
+      box-shadow: 0 0 50px rgba(14, 165, 233, 0.25);
+      transform: rotate(22deg);
+    }
+
+    /* Glassmorphism surfaces */
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.66), rgba(3, 7, 18, 0.78));
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(56, 189, 248, 0.16);
+    }
+    .glass-sub {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.55), rgba(7, 13, 28, 0.72));
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .glass-pill-btn {
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.22), rgba(14, 165, 233, 0.12) 45%, rgba(2, 6, 23, 0.75));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.55);
+      box-shadow:
+        0 0 24px rgba(56, 189, 248, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .glass-pill-btn:hover {
+      border-color: rgba(224, 242, 254, 0.9);
+      box-shadow:
+        0 0 32px rgba(56, 189, 248, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
 
     @keyframes marqueeSlide {
       0% { transform: translateX(100%); }
@@ -20,160 +103,177 @@
     }
     .marquee-track:hover { animation-play-state: paused; }
 
-    @keyframes switchUnlock {
-      0% { transform: scale(0.97); box-shadow: 0 0 0 rgba(34, 211, 238, 0); }
-      45% { transform: scale(1.02); box-shadow: 0 0 28px rgba(34, 211, 238, 0.75); }
-      100% { transform: scale(1); box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
-    }
-    .switch-unlocked {
-      animation: switchUnlock 0.55s ease-out forwards;
-      border-color: rgba(52, 211, 153, 0.9) !important;
-    }
-
-    /* Sci-Fi Double Door Overlay */
-    #doorOverlay {
-      perspective: 1200px;
-    }
+    #doorOverlay { perspective: 1200px; }
     .door-panel {
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
       backface-visibility: hidden;
+      backdrop-filter: blur(24px);
     }
-    .door-open-left {
-      transform: translateX(-102%) rotateY(-18deg);
-    }
-    .door-open-right {
-      transform: translateX(102%) rotateY(18deg);
-    }
+    .door-open-left { transform: translateX(-102%) rotateY(-18deg); }
+    .door-open-right { transform: translateX(102%) rotateY(18deg); }
 
-    /* Pop-out Vault Cards */
     @keyframes vaultPopOut {
-      0% {
-        opacity: 0;
-        transform: scale(0.72) translateY(36px);
-      }
-      65% {
-        opacity: 1;
-        transform: scale(1.04) translateY(-6px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
+      0% { opacity: 0; transform: scale(0.84) translateY(24px); }
+      70% { opacity: 1; transform: scale(1.03) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .vault-pop-out {
-      animation: vaultPopOut 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    }
+    .vault-pop-out { animation: vaultPopOut 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
   </style>
 </head>
-<body class="bg-slate-950 min-h-screen flex flex-col justify-between pb-12 text-slate-100 overflow-x-hidden">
+<body class="min-h-screen flex flex-col justify-between pb-12 text-slate-100 overflow-x-hidden">
 
-  <!-- Double Door Transition Overlay -->
+  <!-- Ambient Glass Wave Background -->
+  <div class="ambient-waves" aria-hidden="true">
+    <div class="wave-ribbon wave-1"></div>
+    <div class="wave-ribbon wave-2"></div>
+    <div class="wave-ribbon wave-3"></div>
+  </div>
+
+  <!-- Glass Door Overlay -->
   <div id="doorOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex">
-    <div id="doorLeft" class="door-panel w-1/2 h-full bg-gradient-to-br from-slate-900 via-red-950 to-slate-950 border-r-2 border-cyan-400/70 flex items-center justify-end pr-4 shadow-2xl">
-      <span class="text-xs font-bold tracking-widest text-cyan-300/80 uppercase">VAULT L</span>
+    <div id="doorLeft" class="door-panel w-1/2 h-full bg-gradient-to-br from-sky-400/20 via-slate-950/85 to-slate-950/95 border-r border-sky-200/50 flex items-center justify-end pr-4 shadow-2xl">
+      <span class="text-xs font-bold tracking-widest text-sky-200/80 uppercase">GLASS L</span>
     </div>
-    <div id="doorRight" class="door-panel w-1/2 h-full bg-gradient-to-bl from-slate-900 via-red-950 to-slate-950 border-l-2 border-cyan-400/70 flex items-center justify-start pl-4 shadow-2xl">
-      <span class="text-xs font-bold tracking-widest text-cyan-300/80 uppercase">VAULT R</span>
+    <div id="doorRight" class="door-panel w-1/2 h-full bg-gradient-to-bl from-sky-400/20 via-slate-950/85 to-slate-950/95 border-l border-sky-200/50 flex items-center justify-start pl-4 shadow-2xl">
+      <span class="text-xs font-bold tracking-widest text-sky-200/80 uppercase">GLASS R</span>
     </div>
   </div>
 
-  <header class="bg-slate-900/95 border-b border-cyan-500/30 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-30 backdrop-blur">
+  <header class="glass-sub border-b border-sky-200/25 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-30">
     <div>
-      <h1 class="text-base sm:text-lg font-bold leading-tight text-cyan-300">⚡ AUTO DOOR VAULT & SELF-UPLOAD</h1>
-      <p class="text-[11px] text-slate-400">Zero-Button Auto Login • Door Open Pop-Out • Self Doc Capture</p>
+      <h1 class="text-base sm:text-lg font-bold leading-tight tracking-wide text-white">GLASS VAULT</h1>
+      <p class="text-[11px] italic text-sky-200/75">AUTO IDENTITY & DOCUMENT TEMPLATE</p>
     </div>
     <button onclick="openUploadAuth()" id="uploadNavBtn"
-            class="bg-cyan-950 hover:bg-cyan-900 text-cyan-200 px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-500/50">
+            class="glass-pill-btn text-sky-100 px-4 py-1.5 rounded-full text-xs font-bold transition">
       🔒 Admin ပုံထည့်ရန်
     </button>
   </header>
 
-  <div id="systemStatus" class="bg-emerald-950/90 text-emerald-300 border-b border-emerald-500/30 text-xs text-center py-2 px-3 font-bold">
-    ✓ ID ၅ လုံး ရိုက်ထည့်ပြီး PIN မှန်ကန်သည်နှင့် ခလုတ်မနှိပ်ဘဲ တံခါးပွင့်၍ အလိုလျောက်ဝင်ရောက်ပါမည်
+  <div id="systemStatus" class="relative z-10 bg-sky-500/10 backdrop-blur-md text-sky-200 border-b border-sky-300/20 text-xs text-center py-2 px-3 font-bold">
+    ကဒ်နံပါတ် ၅ လုံးရိုက်လျှင် ကြိုဆိုစာနှင့် PIN ပေါ်မည် • မှန်လျှင် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ ဝင်မည်
   </div>
 
-  <main class="flex-grow flex items-center justify-center p-3 sm:p-4">
+  <main class="relative z-10 flex-grow flex items-center justify-center p-3 sm:p-5">
 
-    <div id="userSection" class="w-full max-w-2xl bg-slate-900/90 border border-cyan-500/30 rounded-2xl shadow-2xl p-5 space-y-4">
+    <!-- SINGLE SLIDE GLASS CARD -->
+    <div id="userSection" class="glass-panel w-full max-w-2xl rounded-[28px] p-5 sm:p-7 space-y-4">
 
-      <!-- Step 1: ID Entry (Auto Trigger) -->
-      <div id="stepId" class="max-w-md mx-auto space-y-3">
-        <div id="switchStatusBox" class="bg-slate-950 border border-cyan-500/40 rounded-xl p-3 flex items-center justify-between transition">
-          <div class="text-left">
-            <p class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Power Switch</p>
-            <p id="switchStateText" class="text-xs font-bold text-slate-300">LOCKED • ID ၅ လုံး ရိုက်ထည့်ပါ</p>
-          </div>
-          <div id="switchLed" class="w-9 h-5 rounded-full bg-slate-700 p-0.5 flex items-center transition-all">
-            <div id="switchKnob" class="w-4 h-4 rounded-full bg-slate-300 transition-transform"></div>
+      <!-- ID Row -->
+      <div class="max-w-md mx-auto space-y-2.5">
+        <div class="flex items-center justify-between glass-sub rounded-full px-4 py-2">
+          <span id="switchStateText" class="text-xs font-bold text-sky-100/90">LOCKED • ID ၅ လုံး ရိုက်ထည့်ပါ</span>
+          <div id="switchLed" class="w-10 h-5 rounded-full bg-slate-800/90 border border-sky-200/30 p-0.5 flex items-center transition-all">
+            <div id="switchKnob" class="w-4 h-4 rounded-full bg-sky-200 transition-transform"></div>
           </div>
         </div>
-
-        <label class="block text-sm font-bold text-cyan-300 text-center">မိမိ ID နံပါတ် ရိုက်ထည့်ပါ (၅ လုံး)</label>
-        <p class="text-[11px] text-slate-400 text-center">
-          ၅ လုံးပြည့်သည်နှင့် အလိုလျောက် PIN စစ်ဆေးမည် • PIN ရှိလျှင် ၁ ကြိမ် / မရှိလျှင် ၂ ကြိမ်
-        </p>
 
         <input type="tel" id="empIdInput" inputmode="numeric" maxlength="5" placeholder="30276"
                oninput="handleIdInput(this, false)"
-               class="w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-cyan-300 border-2 border-cyan-500/40 rounded-xl p-3 focus:border-cyan-400 focus:outline-none">
-
-        <p id="autoStatusHint" class="text-xs text-center text-cyan-300/90 min-h-[1.25rem]"></p>
+               onkeyup="handleIdInput(this, false)"
+               onchange="handleIdInput(this, false)"
+               onpaste="setTimeout(() => handleIdInput(this, false), 20)"
+               class="w-full text-center text-2xl font-bold tracking-widest glass-sub text-white placeholder-sky-200/35 rounded-2xl p-3.5 focus:border-sky-300 focus:outline-none">
+        <p id="autoStatusHint" class="text-xs text-center text-sky-200/90 min-h-[1.25rem]"></p>
       </div>
 
-      <!-- Step 2: Pop-Out Vault Documents -->
-      <div id="stepDocument" class="hidden space-y-4">
-        <div id="vaultBanner" class="bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <span class="text-xs text-emerald-300 font-bold">✓ DOOR OPENED • AUTO VERIFIED</span>
-            <h2 id="docOwnerName" class="font-bold text-sm sm:text-base text-white"></h2>
-            <p id="ownerSaveStatus" class="text-xs text-cyan-300">
-              မိမိစာရွက်စာတမ်းများကို ဓာတ်ပုံရိုက်၍ သို့မဟုတ် ရွေးချယ်၍ ထည့်သွင်းနိုင်ပါသည်
-            </p>
+      <!-- Employee Identity Slide (Greeting + Col F Photo) -->
+      <div id="employeeSlideCard" class="glass-sub rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+        <div id="photoLockFrame" class="relative w-32 h-40 rounded-2xl overflow-hidden border border-sky-200/45 bg-slate-950/70 shrink-0 flex items-center justify-center shadow-inner">
+          <img id="sheetColFPhoto" src="" alt="Employee Photo"
+               onclick="if(!isVaultUnlocked) return; openZoomModal(activeOwnerName + ' (' + activeId + ')', this.src, activeId + '_colF.jpg')"
+               class="hidden w-full h-full object-cover blur-lg scale-105 transition-all duration-300 cursor-pointer">
+          <span id="photoPlaceholder" class="text-[11px] text-sky-200/55 text-center px-2">Col F ပုံ</span>
+          <div id="photoBlurBadge" class="hidden absolute inset-0 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center text-[11px] font-bold text-sky-200">
+            🔒 PIN လိုသည်
           </div>
-          <button onclick="resetApp()" class="bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow shrink-0">
-            ထွက်မည်
-          </button>
         </div>
 
-        <div id="ownerDocSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div class="flex-grow w-full text-center sm:text-left space-y-1.5">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span id="vaultStateBadge" class="text-[10px] px-3 py-0.5 rounded-full font-bold bg-sky-500/15 text-sky-200 border border-sky-200/30">
+              LOCKED
+            </span>
+            <span id="slideIdText" class="text-xs font-bold text-sky-300">ID: -</span>
+          </div>
+          <h2 id="docOwnerName" class="text-base sm:text-lg font-bold text-white leading-snug">
+            ကဒ်နံပါတ် ရိုက်ထည့်ပါ
+          </h2>
+          <p id="ownerSaveStatus" class="text-xs text-sky-100/70">
+            လျှို့ဝှက်နံပါတ် မှန်လျှင် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ စာရွက်စာတမ်းများ ပွင့်လာမည်
+          </p>
+          <div id="vaultActionsRow" class="hidden pt-1.5 flex flex-wrap justify-center sm:justify-start gap-2">
+            <button onclick="enterVaultNow()" class="glass-pill-btn text-white text-xs font-bold px-4 py-1.5 rounded-full transition">
+              ချက်ချင်းဝင်မည်
+            </button>
+            <button onclick="resetApp()" class="bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/40 text-rose-100 text-xs font-bold px-4 py-1.5 rounded-full transition">
+              ထွက်မည်
+            </button>
+          </div>
+        </div>
       </div>
 
+      <!-- Inline PIN Panel -->
+      <div id="inlinePinPanel" class="hidden glass-sub rounded-3xl p-4 max-w-md mx-auto space-y-3 text-center">
+        <div class="flex items-center justify-between">
+          <span id="inlinePinTitle" class="text-xs font-bold text-sky-200">🔑 လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ</span>
+          <button type="button" onclick="resetApp()" class="text-[11px] text-sky-200/70 hover:text-white">ရှင်းမည်</button>
+        </div>
+        <p id="inlinePinSub" class="text-[11px] text-sky-100/70">မှန်ကန်သည်နှင့် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ ဝင်ရောက်မည်</p>
+
+        <div class="grid grid-cols-1 gap-2">
+          <input type="password" id="inlinePinInput" inputmode="numeric" maxlength="6" placeholder="လျှို့ဝှက်နံပါတ် (၄–၆ လုံး)"
+                 oninput="handleInlinePinInput()"
+                 class="w-full text-center text-xl font-bold tracking-widest bg-slate-950/65 text-white border border-sky-200/35 focus:border-sky-200 focus:outline-none rounded-2xl p-2.5">
+
+          <input type="password" id="inlinePinConfirmInput" inputmode="numeric" maxlength="6" placeholder="လျှို့ဝှက်နံပါတ် ထပ်မံအတည်ပြုရန် (၂ ကြိမ်)"
+                 oninput="handleInlinePinInput()"
+                 class="hidden w-full text-center text-xl font-bold tracking-widest bg-slate-950/65 text-white border border-sky-200/35 focus:border-sky-200 focus:outline-none rounded-2xl p-2.5">
+        </div>
+
+        <p id="inlinePinStatus" class="text-xs text-sky-200 min-h-[1.25rem] font-bold"></p>
+      </div>
+
+      <!-- Self Document Slots -->
+      <div id="stepDocument" class="hidden space-y-3">
+        <div id="ownerDocSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
     </div>
 
-    <!-- Admin Section -->
-    <div id="uploadSection" class="hidden w-full max-w-2xl bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-xl p-5 space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-700 pb-2.5">
+    <!-- ADMIN SECTION -->
+    <div id="uploadSection" class="hidden glass-panel w-full max-w-2xl rounded-[28px] p-5 sm:p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-sky-200/20 pb-2.5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-cyan-300">Admin ပုံထည့်သွင်းရန်</h2>
-          <p id="autoSaveStatusText" class="text-[11px] text-emerald-400 font-bold">
+          <h2 class="text-base sm:text-lg font-bold text-white">Admin ပုံထည့်သွင်းရန်</h2>
+          <p id="autoSaveStatusText" class="text-[11px] text-sky-200 font-bold">
             ✓ ဓာတ်ပုံရိုက်ယူခြင်း သို့မဟုတ် ရွေးချယ်သည်နှင့် အလိုလျောက် SAVE ပါမည်
           </p>
         </div>
-        <button onclick="exitUploadSection()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
+        <button onclick="exitUploadSection()" class="glass-pill-btn text-sky-100 text-xs font-bold px-3.5 py-1.5 rounded-full shrink-0">
           ← ပြန်သွားမည်
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 glass-sub rounded-2xl p-3.5">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">ID နံပါတ် (30160 – 30700)</label>
+          <label class="block text-xs font-bold text-sky-200 mb-1">ID နံပါတ် (30160 – 30700)</label>
           <div class="flex gap-1.5">
             <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="30276"
                    oninput="handleIdInput(this, true)"
-                   class="w-full border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-slate-900 text-cyan-300">
+                   class="w-full border border-sky-200/35 focus:border-sky-200 focus:outline-none rounded-xl p-2 font-bold text-center text-base bg-slate-950/65 text-white">
             <button type="button" onclick="lookupIdRecord(true)" id="lookupIdBtn"
-                    class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold px-3 rounded-xl shrink-0">
+                    class="glass-pill-btn text-white text-xs font-bold px-3.5 rounded-xl shrink-0">
               ရှာမည်
             </button>
           </div>
-          <p id="lookupStatusText" class="text-[11px] text-slate-400 mt-1"></p>
+          <p id="lookupStatusText" class="text-[11px] text-sky-200/75 mt-1"></p>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">အမည်</label>
+          <label class="block text-xs font-bold text-sky-200 mb-1">အမည်</label>
           <input type="text" id="uploadNameInput" placeholder="အမည်"
                  onchange="autoSaveNameOnly()"
-                 class="w-full border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2 text-sm bg-slate-900 font-bold text-white">
+                 class="w-full border border-sky-200/35 focus:border-sky-200 focus:outline-none rounded-xl p-2 text-sm bg-slate-950/65 font-bold text-white">
         </div>
       </div>
 
@@ -182,81 +282,51 @@
 
   </main>
 
-  <!-- PIN Auto Modal -->
-  <div id="pinModal" class="hidden fixed inset-0 bg-black/80 z-40 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
-      <h3 id="pinModalTitle" class="text-base font-bold text-amber-300">🔑 PIN ဖြင့် ဝင်ရန်</h3>
-      <p id="pinModalSub" class="text-xs text-slate-400">မိမိ PIN (၄–၆ လုံး) ရိုက်ထည့်ပါ</p>
-      <p id="pinModalOwner" class="text-xs font-bold text-cyan-300"></p>
-
-      <input type="password" id="pinPrimaryInput" inputmode="numeric" maxlength="6" placeholder="••••"
-             oninput="handleAutoPinInput()"
-             class="w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
-
-      <input type="password" id="pinConfirmInput" inputmode="numeric" maxlength="6" placeholder="အတည်ပြု ••••"
-             oninput="handleAutoPinInput()"
-             class="hidden w-full text-center text-2xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-amber-400 focus:outline-none rounded-xl p-2.5">
-
-      <p id="pinModalStatus" class="text-xs text-amber-300 min-h-[1.25rem]"></p>
-
-      <button type="button" onclick="closePinModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs">
-        မလုပ်တော့ပါ
-      </button>
-    </div>
-  </div>
-
   <!-- Admin Password Modal -->
-  <div id="passwordModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-xl w-full max-w-xs p-5 space-y-3 text-center">
-      <h3 class="text-base font-bold text-cyan-300">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
-      <p class="text-xs text-slate-400">Admin စာမျက်နှာဝင်ရန် စကားဝှက် ရိုက်ထည့်ပါ</p>
+  <div id="passwordModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-xs p-5 space-y-3 text-center">
+      <h3 class="text-base font-bold text-white">🔒 စကားဝှက် ရိုက်ထည့်ပါ</h3>
       <input type="password" id="adminPassInput" inputmode="numeric" maxlength="10" placeholder="••••"
              onkeydown="if(event.key==='Enter') verifyUploadPassword()"
-             class="w-full text-center text-xl font-bold tracking-widest bg-slate-950 text-white border-2 border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl p-2.5">
+             class="w-full text-center text-xl font-bold tracking-widest bg-slate-950/70 text-white border border-sky-200/35 focus:border-sky-200 focus:outline-none rounded-2xl p-2.5">
       <div class="flex gap-2 pt-1">
-        <button onclick="closePasswordModal()" class="w-1/2 bg-slate-800 text-slate-300 font-bold py-2.5 rounded-xl text-xs">
-          မလုပ်တော့ပါ
-        </button>
-        <button onclick="verifyUploadPassword()" class="w-1/2 bg-cyan-600 text-white font-bold py-2.5 rounded-xl text-xs">
-          အတည်ပြုမည်
-        </button>
+        <button onclick="closePasswordModal()" class="w-1/2 glass-sub text-sky-100 font-bold py-2.5 rounded-full text-xs">မလုပ်တော့ပါ</button>
+        <button onclick="verifyUploadPassword()" class="w-1/2 glass-pill-btn text-white font-bold py-2.5 rounded-full text-xs">အတည်ပြုမည်</button>
       </div>
     </div>
   </div>
 
   <!-- Zoom Modal -->
-  <div id="zoomModal" class="hidden fixed inset-0 bg-black/95 z-50 flex flex-col justify-between">
-    <div class="flex justify-between items-center p-3 bg-black/70 text-white">
+  <div id="zoomModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-xl z-50 flex flex-col justify-between">
+    <div class="flex justify-between items-center p-3 glass-sub text-white">
       <span id="zoomTitle" class="text-sm font-bold">ဓာတ်ပုံ</span>
       <div class="flex items-center gap-2">
-        <button onclick="adjustZoom(-0.35)" class="bg-slate-700 hover:bg-slate-600 w-9 h-9 rounded-lg font-bold text-lg">-</button>
+        <button onclick="adjustZoom(-0.35)" class="glass-pill-btn w-9 h-9 rounded-full font-bold text-lg">-</button>
         <span id="zoomPercent" class="text-xs font-bold w-12 text-center">100%</span>
-        <button onclick="adjustZoom(0.35)" class="bg-slate-700 hover:bg-slate-600 w-9 h-9 rounded-lg font-bold text-lg">+</button>
-        <button onclick="resetZoom()" class="bg-blue-600 px-2.5 py-1.5 rounded-lg text-xs font-bold">1x</button>
-        <button onclick="closeZoomModal()" class="bg-red-600 px-3 py-1.5 rounded-lg text-xs font-bold">ပိတ်မည် ✕</button>
+        <button onclick="adjustZoom(0.35)" class="glass-pill-btn w-9 h-9 rounded-full font-bold text-lg">+</button>
+        <button onclick="resetZoom()" class="glass-pill-btn px-3 py-1.5 rounded-full text-xs font-bold">1x</button>
+        <button onclick="closeZoomModal()" class="bg-rose-500/30 border border-rose-300/50 px-3 py-1.5 rounded-full text-xs font-bold">ပိတ်မည် ✕</button>
       </div>
     </div>
-    <div id="zoomScrollArea" class="flex-grow overflow-auto flex items-center justify-center p-3">
-      <img id="zoomImg" src="" alt="Zoomed Photo" onclick="toggleQuickZoom()"
-           class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center cursor-zoom-in">
+    <div class="flex-grow overflow-auto flex items-center justify-center p-3">
+      <img id="zoomImg" src="" alt="Zoomed Photo" onclick="toggleQuickZoom()" class="max-w-full max-h-full object-contain transition-transform duration-150 origin-center cursor-zoom-in">
     </div>
-    <div class="p-3 bg-black/80 flex justify-center">
-      <a id="zoomDownloadBtn" href="" download="photo.jpg"
-         class="bg-emerald-600 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow">
+    <div class="p-3 glass-sub flex justify-center">
+      <a id="zoomDownloadBtn" href="" download="photo.jpg" class="glass-pill-btn text-white text-xs font-bold px-6 py-2.5 rounded-full">
         ⬇ ဤပုံအား ဖုန်းထဲသို့ သိမ်းဆည်းမည်
       </a>
     </div>
   </div>
 
-  <!-- Intrusion Marquee Bar -->
-  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-red-800 text-white text-xs font-bold py-2 px-3 shadow-2xl z-40 overflow-hidden border-t border-red-400/70">
+  <!-- Intrusion Marquee -->
+  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-rose-950/85 backdrop-blur-md text-rose-100 text-xs font-bold py-2 px-3 shadow-2xl z-40 overflow-hidden border-t border-rose-300/35">
     <div id="intrusionMarqueeText" class="marquee-track">
       🚨 လုံခြုံရေးသတိပေးချက် — ခိုးဝင်ရန် ကြိုးစားမှု မှတ်တမ်းမရှိသေးပါ • မိမိ ID နှင့် PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨
     </div>
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw4qTKKeTdWReVBrwqnv2QbvgOaykYODCx17N1xApIqrLEGXL4ACqIN9huZ5hdwBb-DFQ/exec';
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwOBiZ_o60hSEmAc6TJJVTJnLiGDS3Lz1B9vCzrYfsV5_YMzajy5DY8ILVlGyiLWCnjEA/exec';
     const START_ID = 30160;
     const END_ID = 30700;
     const UPLOAD_PASSWORD = '1989';
@@ -275,42 +345,83 @@
 
     let activeId = '';
     let activeOwnerName = '';
+    let cachedColFPhoto = '';
+    let lastCheckedId = '';
     let isFirstTimePinSetup = false;
     let isVerifyingPin = false;
+    let isVaultUnlocked = false;
     let currentZoom = 1;
     let autoPinTimer = null;
     let autoSubmitPinTimer = null;
+    let enterVaultTimer = null;
+    let enterCountdownInterval = null;
     let lookupTimer = null;
     let lastLookedUpId = '';
 
     const ownerSlotState = DOC_TYPES.map(() => ({ existingFile: null }));
     const adminSlotState = DOC_TYPES.map(() => ({ existingFile: null }));
 
+    function extractDriveFileId(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m1 = s.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+      return '';
+    }
+
+    function normalizeDriveImageUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:image/')) return s;
+      const id = extractDriveFileId(s);
+      if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+      return s;
+    }
+
+    function setEmployeeSlidePhoto(src, lockedBlur) {
+      const img = document.getElementById('sheetColFPhoto');
+      const ph = document.getElementById('photoPlaceholder');
+      const badge = document.getElementById('photoBlurBadge');
+      const norm = normalizeDriveImageUrl(src);
+      if (norm) {
+        img.src = norm;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+        if (lockedBlur) {
+          img.classList.add('blur-lg', 'scale-105');
+          badge.classList.remove('hidden');
+        } else {
+          img.classList.remove('blur-lg', 'scale-105');
+          badge.classList.add('hidden');
+        }
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+        badge.classList.add('hidden');
+      }
+    }
+
     function triggerSwitchUnlockUI(label) {
-      const box = document.getElementById('switchStatusBox');
       const led = document.getElementById('switchLed');
       const knob = document.getElementById('switchKnob');
       const txt = document.getElementById('switchStateText');
-      if (!box) return;
-      box.classList.remove('switch-unlocked');
-      void box.offsetWidth;
-      box.classList.add('switch-unlocked');
-      led.className = 'w-9 h-5 rounded-full bg-emerald-500 p-0.5 flex items-center transition-all';
-      knob.className = 'w-4 h-4 rounded-full bg-white translate-x-4 transition-transform';
-      txt.className = 'text-xs font-bold text-emerald-300';
-      txt.innerText = label || 'UNLOCKED • PIN စစ်ဆေးနေသည်';
+      led.className = 'w-10 h-5 rounded-full bg-sky-400/35 border border-sky-200 p-0.5 flex items-center transition-all';
+      knob.className = 'w-4 h-4 rounded-full bg-white translate-x-5 transition-transform shadow';
+      txt.className = 'text-xs font-bold text-sky-200';
+      txt.innerText = label || 'UNLOCKED';
     }
 
     function resetSwitchLockUI() {
-      const box = document.getElementById('switchStatusBox');
       const led = document.getElementById('switchLed');
       const knob = document.getElementById('switchKnob');
       const txt = document.getElementById('switchStateText');
-      if (!box) return;
-      box.classList.remove('switch-unlocked');
-      led.className = 'w-9 h-5 rounded-full bg-slate-700 p-0.5 flex items-center transition-all';
-      knob.className = 'w-4 h-4 rounded-full bg-slate-300 transition-transform';
-      txt.className = 'text-xs font-bold text-slate-300';
+      led.className = 'w-10 h-5 rounded-full bg-slate-800/90 border border-sky-200/30 p-0.5 flex items-center transition-all';
+      knob.className = 'w-4 h-4 rounded-full bg-sky-200 transition-transform';
+      txt.className = 'text-xs font-bold text-sky-100/90';
       txt.innerText = 'LOCKED • ID ၅ လုံး ရိုက်ထည့်ပါ';
     }
 
@@ -321,25 +432,17 @@
       overlay.classList.remove('hidden');
       left.classList.remove('door-open-left');
       right.classList.remove('door-open-right');
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          left.classList.add('door-open-left');
-          right.classList.add('door-open-right');
-        });
-      });
-
-      const cards = document.querySelectorAll(`#${containerId} > div`);
-      cards.forEach((card, idx) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        left.classList.add('door-open-left');
+        right.classList.add('door-open-right');
+      }));
+      document.querySelectorAll(`#${containerId} > div`).forEach((card, idx) => {
         card.classList.remove('vault-pop-out');
         void card.offsetWidth;
         card.style.animationDelay = `${idx * 55}ms`;
         card.classList.add('vault-pop-out');
       });
-
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-      }, 950);
+      setTimeout(() => overlay.classList.add('hidden'), 900);
     }
 
     function buildSlotsGrid(containerId, prefix, mode) {
@@ -347,27 +450,27 @@
       container.innerHTML = '';
       DOC_TYPES.forEach((doc, idx) => {
         const card = document.createElement('div');
-        card.className = 'border border-slate-700 rounded-xl p-3 bg-slate-950/70 flex flex-col justify-between space-y-2';
+        card.className = 'glass-sub rounded-2xl p-3 flex flex-col justify-between space-y-2';
         card.innerHTML = `
           <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-slate-200">${idx + 1}. ${doc.label}</span>
-            <span id="${prefix}_badge_${idx}" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-400">ပုံမရှိသေးပါ</span>
+            <span class="text-xs font-bold text-white">${idx + 1}. ${doc.label}</span>
+            <span id="${prefix}_badge_${idx}" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-500/10 text-sky-200/75 border border-sky-200/20">ပုံမရှိသေးပါ</span>
           </div>
-          <div id="${prefix}_preview_${idx}" class="w-full h-32 bg-slate-900 border border-dashed border-slate-700 rounded-lg flex items-center justify-center overflow-hidden cursor-pointer" onclick="previewSlot('${mode}', ${idx})">
-            <span class="text-[11px] text-slate-500">ပုံမရှိသေးပါ</span>
+          <div id="${prefix}_preview_${idx}" class="w-full h-32 bg-slate-950/60 border border-dashed border-sky-200/30 rounded-xl flex items-center justify-center overflow-hidden cursor-pointer" onclick="previewSlot('${mode}', ${idx})">
+            <span class="text-[11px] text-sky-200/45">ပုံမရှိသေးပါ</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <label class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold py-2 px-2 rounded-lg text-center cursor-pointer">
+            <label class="glass-pill-btn text-white text-[11px] font-bold py-2 px-2 rounded-full text-center cursor-pointer transition">
               📷 ဓာတ်ပုံရိုက်ရန်
               <input type="file" id="${prefix}_cam_${idx}" accept="image/*" capture="environment" class="hidden" onchange="handleSlotFile('${mode}', ${idx}, this)">
             </label>
-            <label class="bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold py-2 px-2 rounded-lg text-center cursor-pointer">
+            <label class="glass-pill-btn text-sky-100 text-[11px] font-bold py-2 px-2 rounded-full text-center cursor-pointer transition">
               <span id="${prefix}_pickLabel_${idx}">📁 ပုံရွေးရန်</span>
               <input type="file" id="${prefix}_file_${idx}" accept="image/*" class="hidden" onchange="handleSlotFile('${mode}', ${idx}, this)">
             </label>
           </div>
           <div class="flex justify-end">
-            <button type="button" onclick="deleteSlot('${mode}', ${idx})" class="bg-red-700 hover:bg-red-600 text-white text-[11px] font-bold py-1 px-2.5 rounded-lg">🗑 ဖျက်ရန်</button>
+            <button type="button" onclick="deleteSlot('${mode}', ${idx})" class="bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 text-rose-100 text-[11px] font-bold py-1 px-3 rounded-full transition">🗑 ဖျက်ရန်</button>
           </div>
         `;
         container.appendChild(card);
@@ -401,15 +504,15 @@
       const pickLabel = document.getElementById(`${prefix}_pickLabel_${idx}`);
 
       if (st && st.existingFile) {
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/40';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-400/20 text-sky-100 border border-sky-200/45';
         badge.innerText = 'သိမ်းဆည်းပြီး';
         pickLabel.innerText = '🔄 ပြင်ရန်';
         box.innerHTML = `<img src="${st.existingFile.dataUrl}" class="w-full h-full object-contain">`;
       } else {
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-400';
+        badge.className = 'text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-sky-500/10 text-sky-200/75 border border-sky-200/20';
         badge.innerText = 'ပုံမရှိသေးပါ';
         pickLabel.innerText = '📁 ပုံရွေးရန်';
-        box.innerHTML = `<span class="text-[11px] text-slate-500">ပုံမရှိသေးပါ</span>`;
+        box.innerHTML = `<span class="text-[11px] text-sky-200/45">ပုံမရှိသေးပါ</span>`;
       }
     }
 
@@ -479,16 +582,13 @@
         input.value = '';
         return alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း အရင်ရိုက်ထည့်ပါ။`);
       }
-
       const statusEl = document.getElementById(mode === 'owner' ? 'ownerSaveStatus' : 'autoSaveStatusText');
       statusEl.innerText = `⏳ ${DOC_TYPES[idx].label} ပုံကို သိမ်းဆည်းနေပါသည်...`;
-
       try {
         const b64 = await compressImage(input.files[0], 1100, 0.8);
         const arr = getSlotStateArray(mode);
         const existing = arr[idx].existingFile;
         const fileName = `${id}_${DOC_TYPES[idx].key}.jpg`;
-
         await callBackend('saveOrUpdatePhotos', {
           data: {
             id, name,
@@ -498,12 +598,10 @@
             replaceImageBase64: existing && existing.fileId ? b64 : ''
           }
         });
-
         arr[idx].existingFile = { fileId: existing ? existing.fileId : '', name: fileName, label: DOC_TYPES[idx].label, dataUrl: b64 };
         renderSlot(mode, idx);
         statusEl.innerText = `✓ ${DOC_TYPES[idx].label} ပုံကို သိမ်းဆည်းပြီးပါပြီ`;
       } catch (e) {
-        statusEl.innerText = '❌ သိမ်းဆည်းမှု မအောင်မြင်ပါ';
         alert(e.message);
       } finally {
         input.value = '';
@@ -515,16 +613,11 @@
       const st = arr[idx];
       if (!st || !st.existingFile || !st.existingFile.fileId) return alert(`${DOC_TYPES[idx].label} နေရာတွင် ဖျက်ရန်ပုံ မရှိပါ။`);
       if (!confirm(`${DOC_TYPES[idx].label} ပုံကို ဖျက်သိမ်းရန် သေချာပါသလား?`)) return;
-
       const id = mode === 'owner' ? activeId : document.getElementById('uploadIdInput').value.trim();
-      const statusEl = document.getElementById(mode === 'owner' ? 'ownerSaveStatus' : 'autoSaveStatusText');
-      statusEl.innerText = `⏳ ${DOC_TYPES[idx].label} ပုံကို ဖျက်နေပါသည်...`;
-
       try {
         await callBackend('deleteFolderPhoto', { id, fileId: st.existingFile.fileId });
         arr[idx].existingFile = null;
         renderSlot(mode, idx);
-        statusEl.innerText = `✓ ${DOC_TYPES[idx].label} ပုံကို ဖျက်သိမ်းပြီးပါပြီ`;
       } catch (e) {
         alert(e.message);
       }
@@ -535,139 +628,139 @@
       if (autoPinTimer) clearTimeout(autoPinTimer);
 
       if (input.value.length === 5) {
-        input.blur();
         if (isUploadField) {
           clearTimeout(lookupTimer);
           lookupTimer = setTimeout(() => lookupIdRecord(false), 200);
           return;
         }
-        triggerSwitchUnlockUI('UNLOCKED • PIN စစ်ဆေးနေသည်');
-        document.getElementById('autoStatusHint').innerText = '⚡ အလိုလျောက် PIN စနစ်သို့ ဝင်ရောက်နေပါသည်...';
-        autoPinTimer = setTimeout(() => openPinFlowForId(), 250);
-      } else if (!isUploadField) {
-        resetSwitchLockUI();
-        document.getElementById('autoStatusHint').innerText = '';
-      }
-    }
-
-    async function openPinFlowForId() {
-      if (autoPinTimer) clearTimeout(autoPinTimer);
-      const id = document.getElementById('empIdInput').value.trim();
-      const num = Number(id);
-      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        document.getElementById('autoStatusHint').innerText = `ID ${START_ID} – ${END_ID} အတွင်း ရိုက်ထည့်ပါ`;
-        return;
-      }
-
-      activeId = id;
-      triggerSwitchUnlockUI('UNLOCKED • PIN MODAL');
-
-      try {
-        const st = await callBackend('checkPinStatus', { id });
-        if (!st || !st.success) {
-          const msg = String((st && st.message) || '');
-          if (msg.toLowerCase().indexOf('invalid action') !== -1) {
-            activeOwnerName = `ဝန်ထမ်း (${id})`;
-            isFirstTimePinSetup = true;
-            showPinModalUI(id, true);
-            return;
-          }
-          recordIntrusionAttempt(id, 'PIN ဝင်ရောက်ရန် ကြိုးစားစဉ် ID မတွေ့ရှိပါ');
-          document.getElementById('autoStatusHint').innerText = msg || 'ID စာရင်းမတွေ့ပါ';
+        if (input.value === lastCheckedId && document.getElementById('inlinePinPanel').classList.contains('hidden') === false) {
           return;
         }
+        input.blur();
+        triggerSwitchUnlockUI('UNLOCKED • စစ်ဆေးနေသည်');
+        document.getElementById('autoStatusHint').innerText = '⚡ ကဒ်နံပါတ် စစ်ဆေးနေပါသည်...';
+        autoPinTimer = setTimeout(() => loadInlinePinPanel(), 120);
+      } else if (!isUploadField) {
+        lastCheckedId = '';
+        resetApp(true);
+      }
+    }
 
+    async function loadInlinePinPanel() {
+      const id = document.getElementById('empIdInput').value.trim();
+      const num = Number(id);
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) return;
+
+      lastCheckedId = id;
+      activeId = id;
+      isVaultUnlocked = false;
+      document.getElementById('slideIdText').innerText = `ID: ${id}`;
+
+      let st = null;
+      try {
+        st = await Promise.race([
+          callBackend('checkPinStatus', { id }),
+          new Promise((resolve) => setTimeout(() => resolve({ fallback: true }), 6000))
+        ]);
+      } catch (e) {
+        st = { fallback: true };
+      }
+
+      if (st && st.success) {
         activeOwnerName = st.name || `ဝန်ထမ်း (${id})`;
         isFirstTimePinSetup = !st.hasPin;
-        showPinModalUI(id, isFirstTimePinSetup);
-      } catch (e) {
-        document.getElementById('autoStatusHint').innerText = e.message;
-      }
-    }
-
-    function showPinModalUI(id, needsSetup) {
-      isVerifyingPin = false;
-      document.getElementById('pinPrimaryInput').value = '';
-      document.getElementById('pinConfirmInput').value = '';
-      document.getElementById('pinModalOwner').innerText = `${activeOwnerName} (ID: ${id})`;
-      document.getElementById('pinModalStatus').innerText = '';
-
-      if (needsSetup) {
-        document.getElementById('pinModalTitle').innerText = '🆕 PIN မရှိသေးပါ • ၂ ကြိမ်သတ်မှတ်ပါ';
-        document.getElementById('pinModalSub').innerText = '၁) PIN (၄–၆ လုံး)  ၂) ထပ်မံအတည်ပြု PIN ပြီးလျှင် အလိုလျောက်ဝင်မည်';
-        document.getElementById('pinConfirmInput').classList.remove('hidden');
+        cachedColFPhoto = st.photoBase64 || st.photoUrl || st.colF || '';
       } else {
-        document.getElementById('pinModalTitle').innerText = '🔑 PIN ရှိပြီးသား • အလိုလျောက်ဝင်ရန်';
-        document.getElementById('pinModalSub').innerText = 'PIN (၄–၆ လုံး) ရိုက်ထည့်ပြီးသည်နှင့် အလိုလျောက် စစ်ဆေးဝင်ရောက်မည်';
-        document.getElementById('pinConfirmInput').classList.add('hidden');
+        activeOwnerName = `ဝန်ထမ်း (${id})`;
+        isFirstTimePinSetup = true;
+        cachedColFPhoto = '';
       }
 
-      document.getElementById('pinModal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pinPrimaryInput').focus(), 80);
+      document.getElementById('docOwnerName').innerText =
+        `${activeOwnerName} အား စာရွက်စာတမ်းစစ်ဆေးရန် ဝင်ရောက်လာသဖြင့် ကြိုဆိုပါတယ်`;
+      document.getElementById('ownerSaveStatus').innerText =
+        'လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပြီး စစ်ဆေးနိုင်ပါသည်';
+      setEmployeeSlidePhoto(cachedColFPhoto, true);
+
+      document.getElementById('autoStatusHint').innerText = '';
+      showInlinePinPanelUI();
     }
 
-    function closePinModal() {
-      if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
-      document.getElementById('pinModal').classList.add('hidden');
-      document.getElementById('pinPrimaryInput').value = '';
-      document.getElementById('pinConfirmInput').value = '';
-      document.getElementById('pinModalStatus').innerText = '';
+    function showInlinePinPanelUI() {
+      isVerifyingPin = false;
+      const panel = document.getElementById('inlinePinPanel');
+      const p1 = document.getElementById('inlinePinInput');
+      const p2 = document.getElementById('inlinePinConfirmInput');
+      p1.value = '';
+      p2.value = '';
+      document.getElementById('inlinePinStatus').innerText = '';
+
+      if (isFirstTimePinSetup) {
+        document.getElementById('inlinePinTitle').innerText = '🆕 လျှို့ဝှက်နံပါတ် မရှိသေးပါ • ၂ ကြိမ်သတ်မှတ်ပါ';
+        document.getElementById('inlinePinSub').innerText = '၁) PIN (၄–၆ လုံး)  ၂) ထပ်မံအတည်ပြု PIN ပြီးလျှင် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ ဝင်မည်';
+        p2.classList.remove('hidden');
+      } else {
+        document.getElementById('inlinePinTitle').innerText = '🔑 လျှို့ဝှက်နံပါတ် ရိုက်ထည့်ပါ';
+        document.getElementById('inlinePinSub').innerText = 'မှန်ကန်လျှင် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ အကောင့်ထဲ ဝင်ရောက်မည်';
+        p2.classList.add('hidden');
+      }
+
+      panel.classList.remove('hidden');
+      setTimeout(() => p1.focus(), 80);
     }
 
-    function handleAutoPinInput() {
+    function handleInlinePinInput() {
       if (isVerifyingPin) return;
       if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
 
-      const p1El = document.getElementById('pinPrimaryInput');
-      const p2El = document.getElementById('pinConfirmInput');
+      const p1El = document.getElementById('inlinePinInput');
+      const p2El = document.getElementById('inlinePinConfirmInput');
       p1El.value = p1El.value.replace(/\D/g, '').slice(0, 6);
       p2El.value = p2El.value.replace(/\D/g, '').slice(0, 6);
 
       const p1 = p1El.value;
       const p2 = p2El.value;
-      const statusEl = document.getElementById('pinModalStatus');
+      const statusEl = document.getElementById('inlinePinStatus');
 
       if (!isFirstTimePinSetup) {
         if (p1.length >= 4) {
-          statusEl.innerText = '⚡ PIN စစ်ဆေးနေပါသည်...';
-          autoSubmitPinTimer = setTimeout(() => submitPinAuto(p1), 350);
+          statusEl.innerText = '⚡ လျှို့ဝှက်နံပါတ် စစ်ဆေးနေပါသည်...';
+          autoSubmitPinTimer = setTimeout(() => submitInlinePin(p1), 250);
         }
-      } else {
-        if (p1.length >= 4 && p2.length >= 4) {
-          if (p1 !== p2) {
-            statusEl.innerText = '❌ PIN ၂ ကြိမ် မတူညီသေးပါ';
-            return;
-          }
-          statusEl.innerText = '⚡ PIN သိမ်းဆည်းပြီး ဝင်ရောက်နေပါသည်...';
-          autoSubmitPinTimer = setTimeout(() => submitPinAuto(p1), 350);
+      } else if (p1.length >= 4 && p2.length >= 4) {
+        if (p1 !== p2) {
+          statusEl.innerText = '❌ လျှို့ဝှက်နံပါတ် ၂ ကြိမ် မတူညီသေးပါ';
+          return;
         }
+        statusEl.innerText = '⚡ လျှို့ဝှက်နံပါတ် သိမ်းဆည်းနေပါသည်...';
+        autoSubmitPinTimer = setTimeout(() => submitInlinePin(p1), 250);
       }
     }
 
-    async function submitPinAuto(pin) {
+    async function submitInlinePin(pin) {
       if (isVerifyingPin) return;
       isVerifyingPin = true;
-      const statusEl = document.getElementById('pinModalStatus');
+      const statusEl = document.getElementById('inlinePinStatus');
 
       try {
         const res = await callBackend('verifyOrSetPin', {
           id: activeId,
-          pin: pin,
+          pin,
           isSetup: isFirstTimePinSetup ? 'true' : 'false'
         });
 
         if (!res || !res.success) {
           isVerifyingPin = false;
           recordIntrusionAttempt(activeId, 'PIN မှားယွင်းစွာ ရိုက်ထည့်၍ ဝင်ရန် ကြိုးစားမှု');
-          statusEl.innerText = (res && res.message) || '❌ PIN မှားယွင်းနေပါသည်';
-          document.getElementById('pinPrimaryInput').value = '';
-          document.getElementById('pinConfirmInput').value = '';
-          document.getElementById('pinPrimaryInput').focus();
+          statusEl.innerText = (res && res.message) || '❌ လျှို့ဝှက်နံပါတ် မှားယွင်းနေပါသည်';
+          document.getElementById('inlinePinInput').value = '';
+          document.getElementById('inlinePinConfirmInput').value = '';
+          document.getElementById('inlinePinInput').focus();
           return;
         }
 
-        closePinModal();
-        await openOwnerVault(activeId);
+        document.getElementById('inlinePinPanel').classList.add('hidden');
+        revealPhotoImmediatelyAndScheduleEntry(activeId, res);
       } catch (e) {
         isVerifyingPin = false;
         statusEl.innerText = e.message;
@@ -676,54 +769,89 @@
       }
     }
 
-    async function openOwnerVault(id) {
-      const res = await callBackend('getFolderPhotos', { id });
-      if (!res || !res.success) {
-        alert((res && res.message) || 'ဖိုင်အချက်အလက် ဖွင့်မရပါ။');
-        return resetApp();
+    function revealPhotoImmediatelyAndScheduleEntry(id, verifyRes) {
+      activeOwnerName = (verifyRes && verifyRes.name) || activeOwnerName || `ဝန်ထမ်း (${id})`;
+      const colFPhoto =
+        (verifyRes && (verifyRes.photoBase64 || verifyRes.photoUrl || verifyRes.colF)) ||
+        cachedColFPhoto ||
+        '';
+      cachedColFPhoto = colFPhoto;
+
+      isVaultUnlocked = true;
+      document.getElementById('vaultStateBadge').className = 'text-[10px] px-3 py-0.5 rounded-full font-bold bg-sky-400/20 text-sky-100 border border-sky-200/45';
+      document.getElementById('vaultStateBadge').innerText = 'VERIFIED';
+      document.getElementById('slideIdText').innerText = `ID: ${id}`;
+      document.getElementById('docOwnerName').innerText =
+        `${activeOwnerName} အား စာရွက်စာတမ်းစစ်ဆေးရန် ဝင်ရောက်လာသဖြင့် ကြိုဆိုပါတယ်`;
+      setEmployeeSlidePhoto(colFPhoto, false);
+      document.getElementById('vaultActionsRow').classList.remove('hidden');
+
+      let sec = 3;
+      document.getElementById('ownerSaveStatus').innerText =
+        `✓ လျှို့ဝှက်နံပါတ် မှန်ကန်ပါသည် • ${sec} စက္ကန့်အကြာ အကောင့်အတွင်းသို့ ဝင်ရောက်မည်...`;
+
+      clearEnterTimers();
+      enterCountdownInterval = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          document.getElementById('ownerSaveStatus').innerText =
+            `✓ လျှို့ဝှက်နံပါတ် မှန်ကန်ပါသည် • ${sec} စက္ကန့်အကြာ အကောင့်အတွင်းသို့ ဝင်ရောက်မည်...`;
+        }
+      }, 1000);
+
+      enterVaultTimer = setTimeout(() => {
+        enterVaultNow();
+      }, 3000);
+
+      callBackend('getFolderPhotos', { id }).then((folderRes) => {
+        if (folderRes && folderRes.success) {
+          const betterPhoto = folderRes.photoBase64 || folderRes.photoUrl || folderRes.colF || cachedColFPhoto;
+          if (betterPhoto && betterPhoto !== cachedColFPhoto) {
+            cachedColFPhoto = betterPhoto;
+            setEmployeeSlidePhoto(betterPhoto, false);
+          }
+          populateSlotsFromPhotos('owner', folderRes.photos || []);
+        }
+      }).catch(() => {});
+    }
+
+    function enterVaultNow() {
+      clearEnterTimers();
+      document.getElementById('ownerSaveStatus').innerText =
+        '✓ အကောင့်အတွင်းသို့ ဝင်ရောက်ပြီးပါပြီ • စာရွက်စာတမ်းများကို ကိုယ်တိုင် ရိုက်/ထည့်နိုင်ပါသည်';
+      const stepDoc = document.getElementById('stepDocument');
+      if (stepDoc.classList.contains('hidden')) {
+        stepDoc.classList.remove('hidden');
+        playDoorOpenAndPopOut('ownerDocSlotsContainer');
       }
-      activeOwnerName = res.name || `ဝန်ထမ်း (${id})`;
-      document.getElementById('stepId').classList.add('hidden');
-      document.getElementById('stepDocument').classList.remove('hidden');
-      document.getElementById('docOwnerName').innerText = `${activeOwnerName} (ID: ${id})`;
-      document.getElementById('ownerSaveStatus').innerText = `ဖိုင်အတွင်းရှိ ဓာတ်ပုံ (${(res.photos || []).length}) ပုံ • ကိုယ်တိုင် ရိုက်/ထည့်နိုင်ပါသည်`;
-      populateSlotsFromPhotos('owner', res.photos || []);
-      playDoorOpenAndPopOut('ownerDocSlotsContainer');
+    }
+
+    function clearEnterTimers() {
+      if (enterVaultTimer) { clearTimeout(enterVaultTimer); enterVaultTimer = null; }
+      if (enterCountdownInterval) { clearInterval(enterCountdownInterval); enterCountdownInterval = null; }
     }
 
     async function lookupIdRecord(showAlertOnError) {
       const id = document.getElementById('uploadIdInput').value.trim();
       const num = Number(id);
-      if (!id || isNaN(num) || num < START_ID || num > END_ID) {
-        if (showAlertOnError) alert(`ID နံပါတ်ကို ${START_ID} မှ ${END_ID} အတွင်း ရိုက်ထည့်ပါ။`);
-        return;
-      }
+      if (!id || isNaN(num) || num < START_ID || num > END_ID) return;
       if (!showAlertOnError && id === lastLookedUpId) return;
       lastLookedUpId = id;
-
       const statusEl = document.getElementById('lookupStatusText');
       statusEl.innerText = 'ရှာဖွေနေပါသည်...';
       try {
         const res = await callBackend('getIdFolderPhotos', { id });
-        if (!res.success) {
-          statusEl.innerText = res.message;
-          if (showAlertOnError) alert(res.message);
-          return;
-        }
+        if (!res.success) { statusEl.innerText = res.message; return; }
         document.getElementById('uploadNameInput').value = res.name || '';
         statusEl.innerText = res.name ? `✓ အမည်: ${res.name}` : '✓ တွေ့ရှိပါသည်';
         populateSlotsFromPhotos('admin', res.photos || []);
-      } catch (e) {
-        statusEl.innerText = e.message;
-        if (showAlertOnError) alert(e.message);
-      }
+      } catch (e) { statusEl.innerText = e.message; }
     }
 
     async function autoSaveNameOnly() {
       const id = document.getElementById('uploadIdInput').value.trim();
       const name = document.getElementById('uploadNameInput').value.trim();
-      const num = Number(id);
-      if (!id || isNaN(num) || num < START_ID || num > END_ID || !name) return;
+      if (!id || !name) return;
       try {
         await callBackend('saveOrUpdatePhotos', { data: { id, name, newPhotos: [] } });
         document.getElementById('autoSaveStatusText').innerText = `✓ အမည် "${name}" ကို SAVE ပြီးပါပြီ`;
@@ -760,7 +888,6 @@
     function exitUploadSection() {
       resetSlotsState('admin');
       lastLookedUpId = '';
-      document.getElementById('lookupStatusText').innerText = '';
       document.getElementById('uploadSection').classList.add('hidden');
       document.getElementById('userSection').classList.remove('hidden');
     }
@@ -792,7 +919,7 @@
       logs.unshift({ ts: Date.now(), time: nowStr, attemptedId: cleanId, detail: cleanDetail });
       localStorage.setItem(INTRUSION_LOG_KEY, JSON.stringify(logs.slice(0, 12)));
       renderIntrusionMarquee();
-      callBackend('logIntrusion', { id: cleanId, detail: cleanDetail, source: 'GITHUB_PAGES_AUTO_DOOR' }).catch(() => {});
+      callBackend('logIntrusion', { id: cleanId, detail: cleanDetail, source: 'GITHUB_PAGES_GLASS_VAULT' }).catch(() => {});
     }
 
     function renderIntrusionMarquee() {
@@ -817,11 +944,11 @@
         const cbName = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
         const query = new URLSearchParams({ ...paramsObj, callback: cbName }).toString();
-        const timer = setTimeout(() => { cleanup(); reject(new Error('ချိတ်ဆက်ချိန် ကြာမြင့်နေပါသည် (Timeout)')); }, 30000);
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout')); }, 30000);
         function cleanup() { clearTimeout(timer); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
         window[cbName] = (data) => { cleanup(); resolve(data); };
         script.src = `${GAS_WEB_APP_URL}?${query}`;
-        script.onerror = () => { cleanup(); reject(new Error('Google Apps Script သို့ ချိတ်ဆက်မရပါ')); };
+        script.onerror = () => { cleanup(); reject(new Error('Connection failed')); };
         document.body.appendChild(script);
       });
     }
@@ -858,22 +985,41 @@
     function resetZoom() { currentZoom = 1; applyZoom(); }
     function toggleQuickZoom() { currentZoom = currentZoom > 1 ? 1 : 2; applyZoom(); }
 
-    function resetApp() {
+    function resetApp(keepIdInput) {
       if (autoPinTimer) clearTimeout(autoPinTimer);
       if (autoSubmitPinTimer) clearTimeout(autoSubmitPinTimer);
-      closePinModal();
+      clearEnterTimers();
       closeZoomModal();
       resetSwitchLockUI();
       activeId = '';
       activeOwnerName = '';
+      cachedColFPhoto = '';
+      lastCheckedId = '';
       isFirstTimePinSetup = false;
       isVerifyingPin = false;
+      isVaultUnlocked = false;
       resetSlotsState('owner');
-      document.getElementById('empIdInput').value = '';
-      document.getElementById('autoStatusHint').innerText = '';
+      if (!keepIdInput) document.getElementById('empIdInput').value = '';
+      document.getElementById('inlinePinPanel').classList.add('hidden');
+      document.getElementById('inlinePinInput').value = '';
+      document.getElementById('inlinePinConfirmInput').value = '';
+      document.getElementById('slideIdText').innerText = 'ID: -';
+      document.getElementById('docOwnerName').innerText = 'ကဒ်နံပါတ် ရိုက်ထည့်ပါ';
+      document.getElementById('vaultStateBadge').className = 'text-[10px] px-3 py-0.5 rounded-full font-bold bg-sky-500/15 text-sky-200 border border-sky-200/30';
+      document.getElementById('vaultStateBadge').innerText = 'LOCKED';
+      document.getElementById('vaultActionsRow').classList.add('hidden');
       document.getElementById('stepDocument').classList.add('hidden');
-      document.getElementById('stepId').classList.remove('hidden');
+      setEmployeeSlidePhoto('', true);
+      document.getElementById('autoStatusHint').innerText = '';
+      document.getElementById('ownerSaveStatus').innerText = 'လျှို့ဝှက်နံပါတ် မှန်လျှင် ချက်ချင်းပုံပေါ်ပြီး ၃ စက္ကန့်အကြာ စာရွက်စာတမ်းများ ပွင့်လာမည်';
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const empInput = document.getElementById('empIdInput');
+      if (empInput && empInput.value.replace(/\D/g, '').length === 5) {
+        handleIdInput(empInput, false);
+      }
+    });
   </script>
 </body>
 </html>
