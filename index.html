@@ -2,79 +2,99 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Glass Vault • Clear Gold Rim</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
-    body {
+
+    html, body {
       font-family: 'Padauk', sans-serif;
+      width: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
       background:
-        radial-gradient(ellipse 140% 55% at 50% 0%, rgba(255, 255, 255, 0.78), rgba(186, 230, 253, 0.34) 48%, transparent 72%),
-        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.38), transparent 42%),
-        radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.16), transparent 46%),
-        linear-gradient(180deg, #e0f2fe 0%, #38bdf8 28%, #0284c7 66%, #0c4a6e 100%);
-      background-attachment: fixed;
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.75), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(255, 255, 255, 0.45), transparent 50%),
+        linear-gradient(160deg, #e2e8f0 0%, #cbd5e1 48%, #94a3b8 100%);
+      color: #0f172a;
+    }
+
+    * {
+      touch-action: manipulation;
     }
 
     .glass-panel {
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(224, 242, 254, 0.12));
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.62), rgba(241, 245, 249, 0.34));
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1.5px solid rgba(217, 119, 6, 0.82);
       box-shadow:
-        0 20px 50px rgba(12, 74, 110, 0.35),
-        0 0 24px rgba(245, 158, 11, 0.18),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
-        inset 0 -1px 0 rgba(253, 230, 138, 0.45);
+        0 20px 45px rgba(15, 23, 42, 0.16),
+        0 0 18px rgba(245, 158, 11, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(251, 191, 36, 0.45);
     }
+
     .glass-sub {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
-      backdrop-filter: blur(16px) saturate(155%);
-      -webkit-backdrop-filter: blur(16px) saturate(155%);
-      border: 1px solid rgba(251, 191, 36, 0.65);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.28));
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(217, 119, 6, 0.72);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        0 6px 18px rgba(12, 74, 110, 0.16);
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 4px 14px rgba(15, 23, 42, 0.08);
     }
+
     .glass-pill-btn {
-      background: linear-gradient(180deg, rgba(254, 243, 199, 0.34), rgba(255, 255, 255, 0.14) 50%, rgba(12, 74, 110, 0.25));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(254, 243, 199, 0.45) 55%, rgba(226, 232, 240, 0.55));
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.85);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 14px rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(217, 119, 6, 0.88);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 10px rgba(15, 23, 42, 0.1);
+      color: #0f172a;
     }
 
     .glass-dial-btn {
       width: 62px;
       height: 62px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.52), rgba(224, 242, 254, 0.18) 58%, rgba(12, 74, 110, 0.28));
+      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.9), rgba(241, 245, 249, 0.48) 58%, rgba(203, 213, 225, 0.42));
       backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(251, 191, 36, 0.82);
+      border: 1.5px solid rgba(217, 119, 6, 0.85);
       box-shadow:
-        0 8px 20px rgba(12, 74, 110, 0.28),
-        0 0 12px rgba(251, 191, 36, 0.2),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.82);
+        0 8px 18px rgba(15, 23, 42, 0.14),
+        0 0 10px rgba(245, 158, 11, 0.16),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
-      text-shadow: 0 1px 6px rgba(12, 74, 110, 0.65);
+      color: #0f172a;
+      user-select: none;
     }
+
     .glass-dial-btn:active {
       transform: scale(0.92);
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 16px rgba(217, 119, 6, 0.55), inset 0 1px 0 rgba(255, 255, 255, 1);
     }
 
     .clear-input {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.72);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      text-shadow: 0 1px 6px rgba(12, 74, 110, 0.6);
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(217, 119, 6, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      color: #0f172a;
     }
-
-    .text-crisp { text-shadow: 0 1px 8px rgba(12, 74, 110, 0.7); }
 
     body.pin-focus-mode #mainHeader,
     body.pin-focus-mode #systemStatus,
@@ -82,7 +102,6 @@
     body.pin-focus-mode #intrusionMarqueeBar {
       display: none !important;
     }
-    body.pin-focus-mode { padding-bottom: 10px !important; }
 
     @keyframes marqueeSlide {
       0% { transform: translateX(100%); }
@@ -95,180 +114,200 @@
       to { opacity: 1; transform: scale(1); }
     }
     .welcome-anim { animation: welcomeFadeIn 0.28s ease-out both; }
+
+    .scroll-locked-area {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between pb-11 text-white overflow-x-hidden">
+<body class="flex flex-col justify-between text-slate-950 select-none">
 
   <!-- Full-Screen Welcome Overlay -->
-  <div id="fullWelcomeOverlay" class="hidden fixed inset-0 z-50 bg-sky-900/45 backdrop-blur-2xl flex flex-col items-center justify-center p-5 text-center">
+  <div id="fullWelcomeOverlay" class="hidden fixed inset-0 z-50 bg-slate-200/75 backdrop-blur-2xl flex flex-col items-center justify-center p-5 text-center">
     <div class="welcome-anim w-full max-w-sm flex flex-col items-center space-y-5">
-      <div class="relative w-64 h-80 sm:w-72 sm:h-96 rounded-[32px] overflow-hidden border-2 border-amber-300/90 shadow-[0_0_40px_rgba(251,191,36,0.38)] bg-white/15 flex items-center justify-center">
+      <div class="relative w-64 h-80 sm:w-72 sm:h-96 rounded-[32px] overflow-hidden border-2 border-amber-600/90 shadow-[0_0_32px_rgba(217,119,6,0.28)] bg-white/55 flex items-center justify-center">
         <img id="welcomeFullPhoto" src="" alt="Employee Photo" class="hidden w-full h-full object-cover">
-        <span id="welcomePhotoFallback" class="text-sm text-amber-100 px-4 text-crisp">ပုံ ရှာမတွေ့ပါ</span>
+        <span id="welcomePhotoFallback" class="text-sm font-bold text-slate-900 px-4">ပုံ ရှာမတွေ့ပါ</span>
       </div>
       <div class="space-y-1.5 px-2">
-        <p id="welcomeFullText" class="text-lg sm:text-xl font-bold text-white leading-snug text-crisp"></p>
-        <p id="welcomeCountdownText" class="text-xs font-bold text-amber-200 text-crisp">၃ စက္ကန့်အကြာ အကောင့်ထဲ ဝင်မည်...</p>
+        <p id="welcomeFullText" class="text-lg sm:text-xl font-bold text-slate-950 leading-snug"></p>
+        <p id="welcomeCountdownText" class="text-xs font-bold text-slate-900">၃ စက္ကန့်အကြာ အကောင့်ထဲ ဝင်မည်...</p>
       </div>
-      <button type="button" onclick="enterVaultFromWelcome()" class="glass-pill-btn text-white text-xs font-bold px-6 py-2.5 rounded-full text-crisp">
+      <button type="button" onclick="enterVaultFromWelcome()" class="glass-pill-btn text-slate-950 text-xs font-bold px-6 py-2.5 rounded-full">
         ချက်ချင်းဝင်မည်
       </button>
     </div>
   </div>
 
-  <header id="mainHeader" class="glass-sub border-b border-amber-300/75 px-4 py-3 flex justify-between items-center sticky top-0 z-30">
-    <h1 class="text-base font-bold text-white tracking-wide text-crisp">GLASS VAULT</h1>
-    <button onclick="openUploadAuth()" class="glass-pill-btn text-amber-100 px-3.5 py-1.5 rounded-full text-xs font-bold">
+  <header id="mainHeader" class="glass-sub border-b border-amber-600/75 px-4 py-3 flex justify-between items-center shrink-0 z-30">
+    <h1 class="text-base font-bold text-slate-950 tracking-wide">GLASS VAULT</h1>
+    <button onclick="openUploadAuth()" class="glass-pill-btn text-slate-950 px-3.5 py-1.5 rounded-full text-xs font-bold">
       🔒 Admin
     </button>
   </header>
 
   <div id="systemStatus" class="hidden"></div>
 
-  <main class="flex-grow flex items-center justify-center p-2.5 sm:p-5">
+  <main class="flex-grow flex items-center justify-center p-2.5 sm:p-5 overflow-hidden">
 
-    <div id="userSection" class="glass-panel w-full max-w-md rounded-[28px] p-4 space-y-3">
+    <div id="userSection" class="glass-panel w-full max-w-md rounded-[28px] p-4 space-y-3 max-h-full scroll-locked-area">
 
       <!-- Stage 1: ID Input + Instant Name Greeting + Glass Dial Pad -->
       <div id="idInputSection" class="space-y-3">
         <div class="glass-sub rounded-2xl p-3 text-center space-y-1.5">
-          <div class="text-[11px] font-bold text-amber-200 text-crisp">ID ၅ လုံး ရိုက်ထည့်ပါ</div>
-          <input type="text" id="empIdInput" inputmode="none" readonly maxlength="5" placeholder="30276"
-                 class="clear-input w-full text-center text-2xl font-bold tracking-[0.28em] text-white placeholder-white/60 rounded-xl p-2.5 focus:outline-none">
-          <p id="instantIdGreeting" class="text-xs font-bold text-amber-100 min-h-[1.25rem] leading-snug text-crisp"></p>
+          <div class="text-[11px] font-bold text-slate-900">ID ၅ လုံး ရိုက်ထည့်ပါ</div>
+          <input type="text" id="empIdInput" inputmode="none" readonly maxlength="5" placeholder="30***"
+                 class="clear-input w-full text-center text-2xl font-bold tracking-[0.28em] text-slate-950 placeholder-slate-700/60 rounded-xl p-2.5 focus:outline-none">
+          <p id="instantIdGreeting" class="text-xs font-bold text-slate-950 min-h-[1.25rem] leading-snug"></p>
         </div>
 
         <div class="grid grid-cols-3 gap-2 justify-items-center max-w-[230px] mx-auto select-none">
-          <button type="button" onclick="pressKeypad('1')" class="glass-dial-btn text-white"><span class="text-xl font-light">1</span></button>
-          <button type="button" onclick="pressKeypad('2')" class="glass-dial-btn text-white"><span class="text-xl font-light">2</span><span class="text-[8px] text-amber-100/90">ABC</span></button>
-          <button type="button" onclick="pressKeypad('3')" class="glass-dial-btn text-white"><span class="text-xl font-light">3</span><span class="text-[8px] text-amber-100/90">DEF</span></button>
-          <button type="button" onclick="pressKeypad('4')" class="glass-dial-btn text-white"><span class="text-xl font-light">4</span><span class="text-[8px] text-amber-100/90">GHI</span></button>
-          <button type="button" onclick="pressKeypad('5')" class="glass-dial-btn text-white"><span class="text-xl font-light">5</span><span class="text-[8px] text-amber-100/90">JKL</span></button>
-          <button type="button" onclick="pressKeypad('6')" class="glass-dial-btn text-white"><span class="text-xl font-light">6</span><span class="text-[8px] text-amber-100/90">MNO</span></button>
-          <button type="button" onclick="pressKeypad('7')" class="glass-dial-btn text-white"><span class="text-xl font-light">7</span><span class="text-[8px] text-amber-100/90">PQRS</span></button>
-          <button type="button" onclick="pressKeypad('8')" class="glass-dial-btn text-white"><span class="text-xl font-light">8</span><span class="text-[8px] text-amber-100/90">TUV</span></button>
-          <button type="button" onclick="pressKeypad('9')" class="glass-dial-btn text-white"><span class="text-xl font-light">9</span><span class="text-[8px] text-amber-100/90">WXYZ</span></button>
-          <button type="button" onclick="clearKeypad()" class="glass-dial-btn text-amber-200 text-xs font-bold">CLR</button>
-          <button type="button" onclick="pressKeypad('0')" class="glass-dial-btn text-white"><span class="text-xl font-light">0</span></button>
-          <button type="button" onclick="backspaceKeypad()" class="glass-dial-btn text-amber-100 text-sm font-bold">⌫</button>
+          <button type="button" onclick="pressKeypad('1')" class="glass-dial-btn"><span class="text-xl font-bold">1</span></button>
+          <button type="button" onclick="pressKeypad('2')" class="glass-dial-btn"><span class="text-xl font-bold">2</span><span class="text-[8px] font-bold text-slate-800">ABC</span></button>
+          <button type="button" onclick="pressKeypad('3')" class="glass-dial-btn"><span class="text-xl font-bold">3</span><span class="text-[8px] font-bold text-slate-800">DEF</span></button>
+          <button type="button" onclick="pressKeypad('4')" class="glass-dial-btn"><span class="text-xl font-bold">4</span><span class="text-[8px] font-bold text-slate-800">GHI</span></button>
+          <button type="button" onclick="pressKeypad('5')" class="glass-dial-btn"><span class="text-xl font-bold">5</span><span class="text-[8px] font-bold text-slate-800">JKL</span></button>
+          <button type="button" onclick="pressKeypad('6')" class="glass-dial-btn"><span class="text-xl font-bold">6</span><span class="text-[8px] font-bold text-slate-800">MNO</span></button>
+          <button type="button" onclick="pressKeypad('7')" class="glass-dial-btn"><span class="text-xl font-bold">7</span><span class="text-[8px] font-bold text-slate-800">PQRS</span></button>
+          <button type="button" onclick="pressKeypad('8')" class="glass-dial-btn"><span class="text-xl font-bold">8</span><span class="text-[8px] font-bold text-slate-800">TUV</span></button>
+          <button type="button" onclick="pressKeypad('9')" class="glass-dial-btn"><span class="text-xl font-bold">9</span><span class="text-[8px] font-bold text-slate-800">WXYZ</span></button>
+          <button type="button" onclick="clearKeypad()" class="glass-dial-btn text-xs font-bold">CLR</button>
+          <button type="button" onclick="pressKeypad('0')" class="glass-dial-btn"><span class="text-xl font-bold">0</span></button>
+          <button type="button" onclick="backspaceKeypad()" class="glass-dial-btn text-sm font-bold">⌫</button>
         </div>
       </div>
 
       <!-- Compact Identity Bar (Shown during PIN stage) -->
       <div id="employeeSlideCard" class="hidden glass-sub rounded-2xl p-3 space-y-1">
         <div class="flex items-center gap-1.5">
-          <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-300/20 text-amber-100 border border-amber-300/75">PIN</span>
-          <span id="slideIdText" class="text-xs font-bold text-amber-200 text-crisp">ID: -</span>
-          <button type="button" onclick="resetApp()" class="ml-auto text-[11px] text-amber-100 underline text-crisp">ပြောင်းရန်</button>
+          <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-300/45 text-slate-950 border border-amber-600/80">PIN</span>
+          <span id="slideIdText" class="text-xs font-bold text-slate-950">ID: -</span>
+          <button type="button" onclick="resetApp()" class="ml-auto text-[11px] font-bold text-slate-950 underline">ပြောင်းရန်</button>
         </div>
-        <h2 id="docOwnerName" class="text-sm font-bold text-white leading-snug text-crisp"></h2>
+        <h2 id="docOwnerName" class="text-sm font-bold text-slate-950 leading-snug"></h2>
       </div>
 
       <!-- Stage 2: PIN Input + Always-Ready Glass Dial Pad -->
       <div id="inlinePinPanel" class="hidden glass-sub rounded-2xl p-3.5 space-y-3 text-center">
         <div class="flex items-center justify-between">
-          <span id="inlinePinTitle" class="text-xs font-bold text-amber-200 text-crisp">🔑 PIN</span>
+          <span id="inlinePinTitle" class="text-xs font-bold text-slate-950">🔑 PIN</span>
           <div class="flex gap-1">
-            <button type="button" id="pinLen4Btn" onclick="setPreferredPinLength(4)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/30 text-white border border-amber-300">4</button>
-            <button type="button" id="pinLen6Btn" onclick="setPreferredPinLength(6)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-amber-100/75 border border-amber-300/45">6</button>
+            <button type="button" id="pinLen4Btn" onclick="setPreferredPinLength(4)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/60 text-slate-950 border border-amber-600">4</button>
+            <button type="button" id="pinLen6Btn" onclick="setPreferredPinLength(6)" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/45 text-slate-900 border border-amber-600/50">6</button>
           </div>
         </div>
 
         <input type="password" id="inlinePinInput" inputmode="none" readonly maxlength="6" placeholder="••••"
-               class="clear-input w-full text-center text-2xl font-bold tracking-[0.35em] text-white placeholder-white/60 rounded-xl p-2 focus:outline-none">
+               class="clear-input w-full text-center text-2xl font-bold tracking-[0.35em] text-slate-950 placeholder-slate-700/60 rounded-xl p-2 focus:outline-none">
 
         <input type="password" id="inlinePinConfirmInput" inputmode="none" readonly maxlength="6" placeholder="ထပ်မံရိုက်ပါ"
-               class="clear-input hidden w-full text-center text-2xl font-bold tracking-[0.35em] text-white placeholder-white/60 rounded-xl p-2 focus:outline-none">
+               class="clear-input hidden w-full text-center text-2xl font-bold tracking-[0.35em] text-slate-950 placeholder-slate-700/60 rounded-xl p-2 focus:outline-none">
 
         <div class="grid grid-cols-3 gap-2 justify-items-center max-w-[230px] mx-auto select-none">
-          <button type="button" onclick="pressKeypad('1')" class="glass-dial-btn text-white"><span class="text-xl font-light">1</span></button>
-          <button type="button" onclick="pressKeypad('2')" class="glass-dial-btn text-white"><span class="text-xl font-light">2</span><span class="text-[8px] text-amber-100/90">ABC</span></button>
-          <button type="button" onclick="pressKeypad('3')" class="glass-dial-btn text-white"><span class="text-xl font-light">3</span><span class="text-[8px] text-amber-100/90">DEF</span></button>
-          <button type="button" onclick="pressKeypad('4')" class="glass-dial-btn text-white"><span class="text-xl font-light">4</span><span class="text-[8px] text-amber-100/90">GHI</span></button>
-          <button type="button" onclick="pressKeypad('5')" class="glass-dial-btn text-white"><span class="text-xl font-light">5</span><span class="text-[8px] text-amber-100/90">JKL</span></button>
-          <button type="button" onclick="pressKeypad('6')" class="glass-dial-btn text-white"><span class="text-xl font-light">6</span><span class="text-[8px] text-amber-100/90">MNO</span></button>
-          <button type="button" onclick="pressKeypad('7')" class="glass-dial-btn text-white"><span class="text-xl font-light">7</span><span class="text-[8px] text-amber-100/90">PQRS</span></button>
-          <button type="button" onclick="pressKeypad('8')" class="glass-dial-btn text-white"><span class="text-xl font-light">8</span><span class="text-[8px] text-amber-100/90">TUV</span></button>
-          <button type="button" onclick="pressKeypad('9')" class="glass-dial-btn text-white"><span class="text-xl font-light">9</span><span class="text-[8px] text-amber-100/90">WXYZ</span></button>
-          <button type="button" onclick="clearKeypad()" class="glass-dial-btn text-amber-200 text-xs font-bold">CLR</button>
-          <button type="button" onclick="pressKeypad('0')" class="glass-dial-btn text-white"><span class="text-xl font-light">0</span></button>
-          <button type="button" onclick="backspaceKeypad()" class="glass-dial-btn text-amber-100 text-sm font-bold">⌫</button>
+          <button type="button" onclick="pressKeypad('1')" class="glass-dial-btn"><span class="text-xl font-bold">1</span></button>
+          <button type="button" onclick="pressKeypad('2')" class="glass-dial-btn"><span class="text-xl font-bold">2</span><span class="text-[8px] font-bold text-slate-800">ABC</span></button>
+          <button type="button" onclick="pressKeypad('3')" class="glass-dial-btn"><span class="text-xl font-bold">3</span><span class="text-[8px] font-bold text-slate-800">DEF</span></button>
+          <button type="button" onclick="pressKeypad('4')" class="glass-dial-btn"><span class="text-xl font-bold">4</span><span class="text-[8px] font-bold text-slate-800">GHI</span></button>
+          <button type="button" onclick="pressKeypad('5')" class="glass-dial-btn"><span class="text-xl font-bold">5</span><span class="text-[8px] font-bold text-slate-800">JKL</span></button>
+          <button type="button" onclick="pressKeypad('6')" class="glass-dial-btn"><span class="text-xl font-bold">6</span><span class="text-[8px] font-bold text-slate-800">MNO</span></button>
+          <button type="button" onclick="pressKeypad('7')" class="glass-dial-btn"><span class="text-xl font-bold">7</span><span class="text-[8px] font-bold text-slate-800">PQRS</span></button>
+          <button type="button" onclick="pressKeypad('8')" class="glass-dial-btn"><span class="text-xl font-bold">8</span><span class="text-[8px] font-bold text-slate-800">TUV</span></button>
+          <button type="button" onclick="pressKeypad('9')" class="glass-dial-btn"><span class="text-xl font-bold">9</span><span class="text-[8px] font-bold text-slate-800">WXYZ</span></button>
+          <button type="button" onclick="clearKeypad()" class="glass-dial-btn text-xs font-bold">CLR</button>
+          <button type="button" onclick="pressKeypad('0')" class="glass-dial-btn"><span class="text-xl font-bold">0</span></button>
+          <button type="button" onclick="backspaceKeypad()" class="glass-dial-btn text-sm font-bold">⌫</button>
         </div>
 
-        <button type="button" id="verifyNowBtn" onclick="manualVerifyPin()" class="hidden glass-pill-btn text-white text-xs font-bold px-4 py-1.5 rounded-full text-crisp">
+        <button type="button" id="verifyNowBtn" onclick="manualVerifyPin()" class="hidden glass-pill-btn text-slate-950 text-xs font-bold px-4 py-1.5 rounded-full">
           ✓ စစ်ဆေးမည်
         </button>
-        <p id="inlinePinStatus" class="text-xs text-amber-100 min-h-[1rem] font-bold text-crisp"></p>
+        <p id="inlinePinStatus" class="text-xs text-slate-950 min-h-[1rem] font-bold"></p>
       </div>
 
       <!-- Stage 3: Document Slots -->
       <div id="stepDocument" class="hidden space-y-2.5">
         <div class="flex items-center justify-between glass-sub rounded-2xl px-3 py-2">
-          <span id="vaultHeaderTitle" class="text-xs font-bold text-white text-crisp"></span>
-          <button type="button" onclick="resetApp()" class="text-[11px] text-amber-200 font-bold underline">ထွက်မည်</button>
+          <span id="vaultHeaderTitle" class="text-xs font-bold text-slate-950"></span>
+          <button type="button" onclick="resetApp()" class="text-[11px] text-slate-950 font-bold underline">ထွက်မည်</button>
         </div>
         <div id="ownerDocSlotsContainer" class="grid grid-cols-1 gap-2.5"></div>
       </div>
     </div>
 
     <!-- ADMIN SECTION -->
-    <div id="uploadSection" class="hidden glass-panel w-full max-w-2xl rounded-[28px] p-4 space-y-3">
-      <div class="flex justify-between items-center border-b border-amber-300/60 pb-2">
-        <h2 class="text-base font-bold text-white text-crisp">Admin</h2>
-        <button onclick="exitUploadSection()" class="glass-pill-btn text-amber-100 text-xs font-bold px-3 py-1 rounded-full">← ပြန်သွားမည်</button>
+    <div id="uploadSection" class="hidden glass-panel w-full max-w-2xl rounded-[28px] p-4 space-y-3 max-h-full scroll-locked-area">
+      <div class="flex justify-between items-center border-b border-amber-600/65 pb-2">
+        <h2 class="text-base font-bold text-slate-950">Admin</h2>
+        <button onclick="exitUploadSection()" class="glass-pill-btn text-slate-950 text-xs font-bold px-3 py-1 rounded-full">← ပြန်သွားမည်</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 glass-sub rounded-2xl p-3">
         <div class="flex gap-1.5">
-          <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="30276"
+          <input type="tel" id="uploadIdInput" inputmode="numeric" maxlength="5" placeholder="30***"
                  oninput="this.value=this.value.replace(/\D/g,'').slice(0,5); if(this.value.length===5) lookupIdRecord(false);"
-                 class="clear-input w-full rounded-xl p-2 font-bold text-center text-white">
-          <button type="button" onclick="lookupIdRecord(true)" class="glass-pill-btn text-white text-xs font-bold px-3 rounded-xl">ရှာ</button>
+                 class="clear-input w-full rounded-xl p-2 font-bold text-center text-slate-950">
+          <button type="button" onclick="lookupIdRecord(true)" class="glass-pill-btn text-slate-950 text-xs font-bold px-3 rounded-xl">ရှာ</button>
         </div>
         <input type="text" id="uploadNameInput" placeholder="အမည်" onchange="autoSaveNameOnly()"
-               class="clear-input w-full rounded-xl p-2 text-sm font-bold text-white">
+               class="clear-input w-full rounded-xl p-2 text-sm font-bold text-slate-950">
       </div>
       <div id="adminDocSlotsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </div>
   </main>
 
   <!-- Admin Password Modal -->
-  <div id="passwordModal" class="hidden fixed inset-0 bg-sky-950/45 backdrop-blur-md z-50 flex items-center justify-center p-4">
+  <div id="passwordModal" class="hidden fixed inset-0 bg-slate-900/35 backdrop-blur-md z-50 flex items-center justify-center p-4">
     <div class="glass-panel rounded-3xl w-full max-w-xs p-5 space-y-3 text-center">
-      <h3 class="text-base font-bold text-white text-crisp">🔒 စကားဝှက်</h3>
+      <h3 class="text-base font-bold text-slate-950">🔒 စကားဝှက်</h3>
       <input type="password" id="adminPassInput" inputmode="numeric" maxlength="10"
              onkeydown="if(event.key==='Enter') verifyUploadPassword()"
-             class="clear-input w-full text-center text-xl font-bold tracking-widest text-white rounded-2xl p-2.5">
+             class="clear-input w-full text-center text-xl font-bold tracking-widest text-slate-950 rounded-2xl p-2.5">
       <div class="flex gap-2">
-        <button onclick="closePasswordModal()" class="w-1/2 glass-sub text-white font-bold py-2 rounded-full text-xs">မလုပ်တော့ပါ</button>
-        <button onclick="verifyUploadPassword()" class="w-1/2 glass-pill-btn text-amber-100 font-bold py-2 rounded-full text-xs">အတည်ပြု</button>
+        <button onclick="closePasswordModal()" class="w-1/2 glass-sub text-slate-950 font-bold py-2 rounded-full text-xs">မလုပ်တော့ပါ</button>
+        <button onclick="verifyUploadPassword()" class="w-1/2 glass-pill-btn text-slate-950 font-bold py-2 rounded-full text-xs">အတည်ပြု</button>
       </div>
     </div>
   </div>
 
   <!-- Zoom Modal -->
-  <div id="zoomModal" class="hidden fixed inset-0 bg-sky-950/75 backdrop-blur-xl z-50 flex flex-col justify-between">
-    <div class="flex justify-between items-center p-3 glass-sub border-b border-amber-300/70 text-white">
-      <span id="zoomTitle" class="text-sm font-bold text-crisp"></span>
+  <div id="zoomModal" class="hidden fixed inset-0 bg-slate-200/85 backdrop-blur-xl z-50 flex flex-col justify-between">
+    <div class="flex justify-between items-center p-3 glass-sub border-b border-amber-600/75 text-slate-950">
+      <span id="zoomTitle" class="text-sm font-bold"></span>
       <div class="flex items-center gap-2">
         <button onclick="adjustZoom(-0.35)" class="glass-pill-btn w-9 h-9 rounded-full font-bold">-</button>
         <span id="zoomPercent" class="text-xs font-bold w-11 text-center">100%</span>
         <button onclick="adjustZoom(0.35)" class="glass-pill-btn w-9 h-9 rounded-full font-bold">+</button>
-        <button onclick="closeZoomModal()" class="glass-pill-btn text-amber-200 px-3 py-1.5 rounded-full text-xs font-bold">✕</button>
+        <button onclick="closeZoomModal()" class="glass-pill-btn text-slate-950 px-3 py-1.5 rounded-full text-xs font-bold">✕</button>
       </div>
     </div>
     <div class="flex-grow overflow-auto flex items-center justify-center p-3">
       <img id="zoomImg" src="" alt="Zoom" onclick="toggleQuickZoom()" class="max-w-full max-h-full object-contain transition-transform">
     </div>
-    <div class="p-3 glass-sub border-t border-amber-300/70 flex justify-center">
-      <a id="zoomDownloadBtn" href="" download="photo.jpg" class="glass-pill-btn text-white text-xs font-bold px-5 py-2 rounded-full">⬇ သိမ်းမည်</a>
+    <div class="p-3 glass-sub border-t border-amber-600/75 flex justify-center">
+      <a id="zoomDownloadBtn" href="" download="photo.jpg" class="glass-pill-btn text-slate-950 text-xs font-bold px-5 py-2 rounded-full">⬇ သိမ်းမည်</a>
     </div>
   </div>
 
-  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-sky-950/45 backdrop-blur-md text-amber-100 text-xs font-bold py-1.5 px-3 z-40 overflow-hidden border-t border-amber-300/80">
-    <div id="intrusionMarqueeText" class="marquee-track text-crisp">🚨 လုံခြုံရေးသတိပေးချက် • မိမိ ID နှင့် PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨</div>
+  <div id="intrusionMarqueeBar" class="fixed bottom-0 inset-x-0 bg-white/55 backdrop-blur-md text-slate-950 text-xs font-bold py-1.5 px-3 z-40 overflow-hidden border-t border-amber-600/80 shrink-0">
+    <div id="intrusionMarqueeText" class="marquee-track">🚨 လုံခြုံရေးသတိပေးချက် • မိမိ ID နှင့် PIN ဖြင့်သာ ဝင်ရောက်ခွင့်ပြုသည် 🚨</div>
   </div>
 
   <script>
+    // Prevent pinch zoom & double-tap zoom
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwViJQhyz4Ra6mC8mrwmXzDxRPh1J9vIhXqbjgTHNdq-mgxpnUdhdX-V8YD29V5piuGqg/exec';
     const START_ID = 30160;
     const END_ID = 30700;
@@ -398,11 +437,11 @@
     function setPreferredPinLength(len) {
       preferredPinLength = len === 6 ? 6 : 4;
       document.getElementById('pinLen4Btn').className = preferredPinLength === 4
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/30 text-white border border-amber-300'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-amber-100/75 border border-amber-300/45';
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/60 text-slate-950 border border-amber-600'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/45 text-slate-900 border border-amber-600/50';
       document.getElementById('pinLen6Btn').className = preferredPinLength === 6
-        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/30 text-white border border-amber-300'
-        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-amber-100/75 border border-amber-300/45';
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300/60 text-slate-950 border border-amber-600'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/45 text-slate-900 border border-amber-600/50';
     }
 
     function extractDriveFileId(raw) {
@@ -431,18 +470,18 @@
         card.className = 'glass-sub rounded-2xl p-3 space-y-2';
         card.innerHTML = `
           <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-white text-crisp">${idx + 1}. ${doc.label}</span>
-            <span id="${prefix}_badge_${idx}" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-300/15 text-amber-100 border border-amber-300/50">-</span>
+            <span class="text-xs font-bold text-slate-950">${idx + 1}. ${doc.label}</span>
+            <span id="${prefix}_badge_${idx}" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-300/35 text-slate-950 border border-amber-600/60">-</span>
           </div>
-          <div id="${prefix}_preview_${idx}" class="w-full h-28 bg-white/10 border border-dashed border-amber-300/70 rounded-xl flex items-center justify-center overflow-hidden" onclick="previewSlot('${mode}', ${idx})">
-            <span class="text-[11px] text-white/75">ပုံမရှိပါ</span>
+          <div id="${prefix}_preview_${idx}" class="w-full h-28 bg-white/35 border border-dashed border-amber-600/75 rounded-xl flex items-center justify-center overflow-hidden" onclick="previewSlot('${mode}', ${idx})">
+            <span class="text-[11px] font-bold text-slate-800">ပုံမရှိပါ</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <label class="glass-pill-btn text-white text-[11px] font-bold py-2 rounded-full text-center cursor-pointer">
+            <label class="glass-pill-btn text-slate-950 text-[11px] font-bold py-2 rounded-full text-center cursor-pointer">
               📷 ရိုက်ရန်
               <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleSlotFile('${mode}', ${idx}, this)">
             </label>
-            <label class="glass-pill-btn text-amber-100 text-[11px] font-bold py-2 rounded-full text-center cursor-pointer">
+            <label class="glass-pill-btn text-slate-950 text-[11px] font-bold py-2 rounded-full text-center cursor-pointer">
               📁 ရွေးရန်
               <input type="file" accept="image/*" class="hidden" onchange="handleSlotFile('${mode}', ${idx}, this)">
             </label>
@@ -465,7 +504,7 @@
         box.innerHTML = `<img src="${st.existingFile.dataUrl}" class="w-full h-full object-contain">`;
       } else {
         badge.innerText = '-';
-        box.innerHTML = `<span class="text-[11px] text-white/75">ပုံမရှိပါ</span>`;
+        box.innerHTML = `<span class="text-[11px] font-bold text-slate-800">ပုံမရှိပါ</span>`;
       }
     }
 
